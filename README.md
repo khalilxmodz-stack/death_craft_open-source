@@ -16,6 +16,8 @@ Native Android voxel sandbox built with **C++20**, Android NDK, CMake, and OpenG
 - Craftable bed (3 planks + 2 sticks): place it and use it at night to sleep until daytime.
 - Expanded view distance and a slightly denser cloud field drifting slowly across the sky.
 - Inventory and hotbar block icons use the same texture atlas as the world; `textures/tnt.png` is optional and defaults to solid white when missing.
+- Luanti-inspired shaped crafting: 2x2 personal grid, 3x3 crafting-table grid, recipe matching, result slot, and ingredient return on closing the inventory.
+- Texture-pack import helper for the supplied blocks/items/entity/gui archive; GUI jump/attack/place tiles are loaded into the expanded atlas.
 - Block-breaking particle bursts, physical dropped block items, and automatic pickup at close range.
 - Player name, FPS counter, hotbar, inventory, and LAN host/join prototype.
 - World fog and view distance tuned for mobile rendering.
@@ -46,6 +48,19 @@ Native Android voxel sandbox built with **C++20**, Android NDK, CMake, and OpenG
 - `stb_image.h`: image decoder.
 
 The `.inc` files are included inside the `Game` class to keep shared state and existing behavior compatible while separating code by responsibility.
+
+## Import a texture pack
+
+Place your texture archive on your computer and run from the repository root:
+
+```sh
+python3 tools/import_texture_pack.py /path/to/texture.zip
+```
+
+The importer copies the pack's `blocks/`, `items/`, `entity/`, and `gui/` PNG/TGA assets into
+`app/src/main/assets/textures/texture_pack/`, and updates the current atlas textures and touch-control
+images from the pack. The source archive is not committed to the public repository; make sure you
+have permission to redistribute the texture artwork before publishing the imported asset files.
 
 ## Build
 
