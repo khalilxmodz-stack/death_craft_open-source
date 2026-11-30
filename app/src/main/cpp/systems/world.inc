@@ -176,6 +176,8 @@
         waterFlowDepth.clear();
         waterSimulationTimer = 0;
         inventory = {};
+        craftingGrid = {};
+        dragCraftSlot = -1;
         health = 10;
         armor = 10;
         grafikHealth = 6;
