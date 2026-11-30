@@ -45,8 +45,8 @@
                             }
                         }
                     }
-                    float blockLight = std::max(.30f,
-                        ambient * (1.0f - occlusion * .095f) * sunShadow);
+                    float blockLight =
+                        std::max(.30f, ambient * (1.0f - occlusion * .095f) * sunShadow);
                     if (b == 1) {
                         bool underTree = false;
                         for (int dz = -2; dz <= 2 && !underTree; dz++)
