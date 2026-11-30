@@ -738,10 +738,18 @@
                          {1, 1, 1});
             }
         }
-        r(.60f, .27f, .15f, .15f, {.02f, .02f, .025f});
-        r(.60f, -.02f, .15f, .15f, {.02f, .02f, .025f});
-        r(.60f, -.31f, .15f, .15f, {.02f, .02f, .025f});
-        r(.60f, -.60f, .15f, .12f, {.02f, .02f, .025f});
+        const int gridSide = craftingTableOpen ? 3 : 2;
+        const float gridCell = craftingTableOpen ? .055f : .078f;
+        const float gridStep = craftingTableOpen ? .065f : .090f;
+        for (int row = 0; row < gridSide; ++row)
+            for (int col = 0; col < gridSide; ++col) {
+                float gx = .43f + col * gridStep, gy = .26f - row * gridStep;
+                r(gx, gy - gridCell, gridCell, gridCell, {.02f, .02f, .025f});
+                r(gx + .004f, gy - gridCell + .004f,
+                  gridCell - .008f, gridCell - .008f, {.19f, .20f, .22f});
+            }
+        r(.66f, .10f, .09f, .10f, {.04f, .05f, .07f});
+        r(.666f, .106f, .078f, .088f, {.28f, .30f, .32f});
         draw(v, GL_TRIANGLES, identity(), 0, 0, 0, false);
         for (int i = 0; i < 20; i++)
             if (inventory[i].count && i != dragIndex) {
@@ -751,18 +759,38 @@
             }
         if (dragIndex >= 0 && inventory[dragIndex].count)
             drawBlockIcon(inventory[dragIndex].id, dragX - .035f, dragY - .035f, .075f, .09f);
+        if (dragCraftSlot >= 0 && craftingGrid[dragCraftSlot].count)
+            drawBlockIcon(craftingGrid[dragCraftSlot].id, dragX - .035f, dragY - .035f, .075f, .09f);
+        for (int row = 0; row < gridSide; ++row)
+            for (int col = 0; col < gridSide; ++col) {
+                int slot = row * 3 + col;
+                if (craftingGrid[slot].count && slot != dragCraftSlot) {
+                    float gx = .43f + col * gridStep, gy = .26f - row * gridStep;
+                    drawBlockIcon(craftingGrid[slot].id,
+                                  gx + .006f,
+                                  gy - gridCell + .006f,
+                                  gridCell - .012f,
+                                  gridCell - .012f);
+                    if (craftingGrid[slot].count > 1)
+                        drawText(std::to_string(craftingGrid[slot].count),
+                                 gx + gridCell * .48f,
+                                 gy - gridCell + .004f,
+                                 .007f,
+                                 {1, 1, 1});
+                }
+            }
+        const CraftRecipe* result = craftingResult();
+        if (result)
+            drawBlockIcon(result->result, .674f, .115f, .062f, .068f);
         drawText(craftingTableOpen ? "CRAFTING TABLE" : "INVENTORY",
                  -.25f,
                  .62f,
                  .025f,
                  {1, .85f, .35f});
         drawText("INVENTORY", -.22f, .47f, .012f, {.8f, .85f, .9f});
-        drawText("RECIPES", .62f, .38f, .011f, {.8f, .85f, .9f});
-        drawText("DRAG TO MOVE - OUTSIDE TO DROP", -.52f, -.66f, .012f, {1, 1, 1});
-        drawText(craftingTableOpen ? "WOOD AXE" : "PLANKS", .57f, .48f, .015f, {1, 1, 1});
-        drawText(craftingTableOpen ? "WOOD PICK" : "STICKS", .58f, .19f, .015f, {1, 1, 1});
-        drawText(craftingTableOpen ? "IRON BLOCK" : "TABLE", .59f, -.10f, .015f, {1, 1, 1});
-        drawText("BED", .63f, -.55f, .015f, {1, 1, 1});
+        drawText(craftingTableOpen ? "3X3 GRID" : "2X2 GRID", .43f, .38f, .011f, {.8f, .85f, .9f});
+        drawText("RESULT", .67f, .22f, .009f, {.8f, .85f, .9f});
+        drawText("DRAG ITEMS INTO GRID", -.52f, -.66f, .012f, {1, 1, 1});
         drawText("X", .66f, .62f, .025f, {1, 1, 1});
         glEnable(GL_DEPTH_TEST);
     }
