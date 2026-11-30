@@ -143,7 +143,7 @@
     bool loadTextures(AAssetManager* manager) {
         if (!manager)
             return false;
-        constexpr int tile = 256, atlasTiles = 12, atlasW = tile * atlasTiles;
+        constexpr int tile = 256, atlasTiles = 15, atlasW = tile * atlasTiles;
         std::vector<unsigned char> atlas((size_t)atlasW * tile * 4, 255);
         const char* names[] = {"textures/grass_texture.png",
                                "textures/dirt_texture.png",
@@ -156,7 +156,10 @@
                                "textures/iron_texture.png",
                                "textures/iron_block_texture.png",
                                "textures/crafting_table_texture.png",
-                               "textures/stick_texture.png"};
+                               "textures/stick_texture.png",
+                               "textures/jump_button.png",
+                               "textures/attack_button.png",
+                               "textures/place_button.png"};
         const unsigned char fallback[atlasTiles][4] = {{78, 156, 55, 255},
                                                        {126, 79, 43, 255},
                                                        {116, 122, 130, 255},
@@ -168,7 +171,10 @@
                                                        {115, 105, 95, 255},
                                                        {180, 185, 190, 255},
                                                        {125, 83, 45, 255},
-                                                       {160, 112, 55, 255}};
+                                                       {160, 112, 55, 255},
+                                                       {230, 230, 230, 255},
+                                                       {230, 230, 230, 255},
+                                                       {230, 230, 230, 255}};
         for (int layer = 0; layer < atlasTiles; layer++)
             for (int y = 0; y < tile; y++)
                 for (int x = 0; x < tile; x++) {
