@@ -1183,7 +1183,6 @@
                 side /= mag;
             }
             bool swimming = inWater();
-            float speed = swimming ? 2.8f : 5.2f;
             bool walkingInput = mag > .12f;
             bool walkingNow = walkingInput && grounded && !swimming && !spectatorMode;
             if (walkingNow) {
@@ -1206,7 +1205,7 @@
                 footstepTimer = 0.0f;
             }
             if (!spectatorMode) {
-                updateHorizontalPhysics(dt, forward, side, speed);
+                updateHorizontalPhysics(dt, forward, side, swimming);
             } else {
                 px += (std::sin(yaw) * forward + std::cos(yaw) * side) * 8.0f * dt;
                 pz += (-std::cos(yaw) * forward + std::sin(yaw) * side) * 8.0f * dt;
