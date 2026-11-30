@@ -756,7 +756,7 @@
         r(-.75f, -.70f, 1.50f, 1.37f, {.13f, .14f, .16f});
         for (int i = 0; i < 20; i++) {
             int row = i / 5, col = i % 5;
-            float x = -.58f + col * .235f, y = .30f - row * .245f;
+            float x = -.70f + col * .205f, y = .30f - row * .245f;
             r(x,
               y - .19f,
               .19f,
@@ -791,7 +791,7 @@
         for (int i = 0; i < 20; i++)
             if (inventory[i].count && i != dragIndex) {
                 int row = i / 5, col = i % 5;
-                float x = -.58f + col * .235f, y = .30f - row * .245f;
+                float x = -.70f + col * .205f, y = .30f - row * .245f;
                 drawBlockIcon(inventory[i].id, x + .055f, y - .135f, .075f, .09f);
             }
         if (dragIndex >= 0 && inventory[dragIndex].count)
