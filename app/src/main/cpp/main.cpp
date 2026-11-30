@@ -792,6 +792,8 @@ class Game {
     }
     // Saves the active world and releases every game and platform resource.
     void shutdown() {
+        if (inventoryOpen)
+            returnCraftingItems();
         if (inWorld)
             saveWorld();
         shutdownAudio();
