@@ -216,13 +216,3 @@
             }
         return -1;
     }
-    // Maps a screen coordinate to an inventory slot index.
-    int inventorySlotAt(float x, float y) const {
-        for (int r = 0; r < 4; r++)
-            for (int c = 0; c < 5; c++) {
-                float bx = -.58f + c * .235f, by = .30f - r * .245f;
-                if (x >= bx && x <= bx + .19f && y >= by - .19f && y <= by + .02f)
-                    return r * 5 + c;
-            }
-        return -1;
-    }
