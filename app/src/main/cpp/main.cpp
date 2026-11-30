@@ -572,30 +572,29 @@ class Game {
             }
             if (inventoryOpen) {
                 if (x > .62f && y > .55f) {
+                    returnCraftingItems();
                     inventoryOpen = false;
                     craftingTableOpen = false;
+                    dragIndex = dragCraftSlot = dragPointer = -1;
+                    return 1;
+                }
+                if (craftingResultAt(x, y)) {
+                    craftFromGrid();
+                    return 1;
+                }
+                int craftSlot = craftingSlotAt(x, y);
+                if (craftSlot >= 0 && craftingGrid[craftSlot].count > 0) {
+                    dragCraftSlot = craftSlot;
                     dragIndex = -1;
-                    return 1;
-                }
-                if (x > .55f && x < .80f && y > .20f && y < .43f) {
-                    craft(craftingTableOpen ? 3 : 0);
-                    return 1;
-                }
-                if (x > .55f && x < .80f && y > -.08f && y < .16f) {
-                    craft(craftingTableOpen ? 4 : 1);
-                    return 1;
-                }
-                if (x > .55f && x < .80f && y > -.38f && y < -.12f) {
-                    craft(craftingTableOpen ? 5 : 2);
-                    return 1;
-                }
-                if (x > .55f && x < .80f && y > -.66f && y < -.48f) {
-                    craft(6);
+                    dragPointer = id;
+                    dragX = x;
+                    dragY = y;
                     return 1;
                 }
                 int slot = inventorySlotAt(x, y);
                 if (slot >= 0) {
                     dragIndex = slot;
+                    dragCraftSlot = -1;
                     dragPointer = id;
                     dragX = x;
                     dragY = y;
@@ -710,7 +709,7 @@ class Game {
                 joyId = lookId = breakPointer = dragPointer = -1;
                 joyX = joyY = 0;
                 breaking = false;
-                dragIndex = -1;
+                dragIndex = dragCraftSlot = -1;
                 return 1;
             }
             if (id == joyId) {
@@ -724,23 +723,69 @@ class Game {
                 breaking = false;
                 breakTimer = 0;
             }
-            if (inventoryOpen && id == dragPointer && dragIndex >= 0) {
-                int target = inventorySlotAt(x, y);
-                if (target >= 0 && target != dragIndex)
-                    std::swap(inventory[target], inventory[dragIndex]);
-                else if (target < 0) {
-                    Item dropped = inventory[dragIndex];
-                    if (dropped.count > 0) {
-                        spawnDroppedItem(dropped.id,
-                                         px + std::sin(yaw) * 1.0f,
+            if (inventoryOpen && id == dragPointer &&
+                (dragIndex >= 0 || dragCraftSlot >= 0)) {
+                const int targetCraft = craftingSlotAt(x, y);
+                const int targetInventory = inventorySlotAt(x, y);
+                if (dragIndex >= 0) {
+                    if (targetCraft >= 0) {
+                        Item& source = inventory[dragIndex];
+                        Item& target = craftingGrid[targetCraft];
+                        if (source.count > 0) {
+                            if (target.count <= 0) {
+                                target = {source.id, 1};
+                                if (--source.count <= 0)
+                                    source = {};
+                            } else if (target.id == source.id && target.count < 64) {
+                                ++target.count;
+                                if (--source.count <= 0)
+                                    source = {};
+                            } else {
+                                std::swap(source, target);
+                            }
+                        }
+                    } else if (targetInventory >= 0 && targetInventory != dragIndex) {
+                        std::swap(inventory[targetInventory], inventory[dragIndex]);
+                    } else if (targetCraft < 0 && targetInventory < 0) {
+                        Item dropped = inventory[dragIndex];
+                        if (dropped.count > 0) {
+                            spawnDroppedItem(dropped.id,
+                                             px + std::sin(yaw),
+                                             feet + .7f,
+                                             pz - std::cos(yaw),
+                                             creativeMode ? 1 : dropped.count);
+                            if (!creativeMode)
+                                inventory[dragIndex] = {};
+                        }
+                    }
+                } else if (dragCraftSlot >= 0) {
+                    Item& source = craftingGrid[dragCraftSlot];
+                    if (targetCraft >= 0 && targetCraft != dragCraftSlot) {
+                        std::swap(source, craftingGrid[targetCraft]);
+                    } else if (targetInventory >= 0 && source.count > 0) {
+                        Item& target = inventory[targetInventory];
+                        if (target.count <= 0) {
+                            target = source;
+                            source = {};
+                        } else if (target.id == source.id && target.count < 64) {
+                            int moved = std::min(64 - target.count, source.count);
+                            target.count += moved;
+                            source.count -= moved;
+                            if (!source.count)
+                                source = {};
+                        } else {
+                            std::swap(target, source);
+                        }
+                    } else if (targetCraft < 0 && targetInventory < 0 && source.count > 0) {
+                        spawnDroppedItem(source.id,
+                                         px + std::sin(yaw),
                                          feet + .7f,
-                                         pz - std::cos(yaw) * 1.0f,
-                                         creativeMode ? 1 : dropped.count);
-                        if (!creativeMode)
-                            inventory[dragIndex] = {};
+                                         pz - std::cos(yaw),
+                                         source.count);
+                        source = {};
                     }
                 }
-                dragIndex = dragPointer = -1;
+                dragIndex = dragCraftSlot = dragPointer = -1;
             }
             return 1;
         }
