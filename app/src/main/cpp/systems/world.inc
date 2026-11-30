@@ -15,8 +15,7 @@
             int by = (int)std::floor(y);
             for (int xi = 0; xi < 5; ++xi) {
                 ++total;
-                if (blockAt((int)std::floor(sampleX[xi]), by,
-                            (int)std::floor(sampleZ[xi])) == 9)
+                if (blockAt((int)std::floor(sampleX[xi]), by, (int)std::floor(sampleZ[xi])) == 9)
                     ++wet;
             }
         }

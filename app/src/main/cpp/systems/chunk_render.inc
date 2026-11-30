@@ -66,7 +66,8 @@
                     }
                     float X = (float)(ox + x), Y = (float)y, Z = (float)(oz + z);
                     const float blockTop = Y + (b == 9 ? .88f : 1.0f);
-                    V3 p000{X, Y, Z}, p100{X + 1, Y, Z}, p110{X + 1, blockTop, Z}, p010{X, blockTop, Z};
+                    V3 p000{X, Y, Z}, p100{X + 1, Y, Z}, p110{X + 1, blockTop, Z},
+                        p010{X, blockTop, Z};
                     V3 p001{X, Y, Z + 1}, p101{X + 1, Y, Z + 1}, p111{X + 1, blockTop, Z + 1},
                         p011{X, blockTop, Z + 1};
                     if (plantBlock) {

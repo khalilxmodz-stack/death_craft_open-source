@@ -201,8 +201,7 @@
         for (const auto& entry : chunks) {
             const Chunk& chunk = entry.second;
             const int ox = chunk.cx * CS, oz = chunk.cz * CS;
-            if (std::abs(ox + CS / 2 - centerX) > 12 ||
-                std::abs(oz + CS / 2 - centerZ) > 12)
+            if (std::abs(ox + CS / 2 - centerX) > 12 || std::abs(oz + CS / 2 - centerZ) > 12)
                 continue;
             for (int y = 0; y < HEIGHT; ++y)
                 for (int z = 0; z < CS; ++z)
@@ -218,11 +217,13 @@
                             auto edit = edits.find(cell);
                             if ((edit != edits.end() && edit->second == 9) ||
                                 (y == SEA_LEVEL - 1 && groundHeight(wx, wz) < SEA_LEVEL))
-                                waterFlowDepth[cell] = 0; // Player-placed or ocean surface source.
+                                waterFlowDepth[cell] = 0;  // Player-placed or ocean surface source.
                             else if (y < SEA_LEVEL)
-                                waterFlowDepth[cell] = 255; // Static ocean body, not a source at every depth.
+                                waterFlowDepth[cell] =
+                                    255;  // Static ocean body, not a source at every depth.
                             else
-                                waterFlowDepth[cell] = 1; // Legacy/save water becomes a finite flow.
+                                waterFlowDepth[cell] =
+                                    1;  // Legacy/save water becomes a finite flow.
                         }
                         cells.push_back(cell);
                         if (cells.size() >= 320)
@@ -318,8 +319,7 @@
             }
             if (level >= 7)
                 continue;
-            const bool floorSupport = y == 0 || solid(x, y - 1, z) ||
-                                     blockAt(x, y - 1, z) == 9;
+            const bool floorSupport = y == 0 || solid(x, y - 1, z) || blockAt(x, y - 1, z) == 9;
             if (!floorSupport)
                 continue;
             int sourceNeighbors = 0;

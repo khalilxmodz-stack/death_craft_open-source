@@ -167,7 +167,8 @@
             const float acceleration = swimming ? 2.10f : (grounded ? 1.96f : 0.40f);
             vx += inputX * acceleration * modeScale * tickScale;
             vz += inputZ * acceleration * modeScale * tickScale;
-            const float maxSpeed = swimming ? 2.35f : (sneakHeld ? 1.45f : (sprinting ? 5.65f : 4.35f));
+            const float maxSpeed =
+                swimming ? 2.35f : (sneakHeld ? 1.45f : (sprinting ? 5.65f : 4.35f));
             const float horizontalSpeed = std::sqrt(vx * vx + vz * vz);
             if (horizontalSpeed > maxSpeed) {
                 const float scale = maxSpeed / horizontalSpeed;
@@ -227,8 +228,7 @@
                 grounded = false;
                 fallTracking = false;
                 // Water adds buoyancy and strong drag; deeper immersion slows falling.
-                vy = (vy - 9.8f * step + 5.2f * immersion * step) *
-                     std::pow(0.82f, tickScale);
+                vy = (vy - 9.8f * step + 5.2f * immersion * step) * std::pow(0.82f, tickScale);
                 vy = std::clamp(vy, -3.2f, 3.4f);
                 if (movePlayerVertical(vy * step))
                     vy = 0.0f;
