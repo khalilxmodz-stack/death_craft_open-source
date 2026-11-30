@@ -248,7 +248,7 @@ class Game {
     std::deque<uint64_t> dirtyChunkQueue;
     std::map<std::tuple<int, int, int>, uint8_t> edits;
     // Player world position, camera angles, and vertical movement velocity.
-    float px = 0, feet = 1.0f, pz = 0, yaw = 0, pitch = 0, vy = 0;
+    float px = 0, feet = 1.0f, pz = 0, yaw = 0, pitch = 0, vx = 0, vy = 0, vz = 0;
     // Fall tracking, grounded state, and current movement input.
     float fallStartFeet = 0, fallPeakFeet = 0;
     bool fallTracking = false;
@@ -316,6 +316,7 @@ class Game {
 #include "systems/menu.inc"
 #include "systems/player.inc"
 #include "systems/world.inc"
+#include "systems/physics.inc"
 #include "systems/world_update.inc"
 
     // Converts a touch position into normalized joystick movement input.
