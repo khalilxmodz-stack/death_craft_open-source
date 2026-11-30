@@ -14,6 +14,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "engine/core/engine_time.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -860,7 +862,7 @@ static void command(android_app* app, int32_t cmd) {
 void android_main(android_app* app) {
     app->onAppCmd = command;
     app->onInputEvent = [](android_app*, AInputEvent* e) -> int { return game.input(e); };
-    int64_t previous = 0;
+    DeathEngine::EngineTime clock;
     while (true) {
         int events;
         android_poll_source* source;
@@ -873,11 +875,7 @@ void android_main(android_app* app) {
                 return;
             }
         }
-        timespec ts{};
-        clock_gettime(CLOCK_MONOTONIC, &ts);
-        int64_t now = (int64_t)ts.tv_sec * 1000000000LL + ts.tv_nsec;
-        float dt = previous ? (now - previous) / 1e9f : .016f;
-        previous = now;
+        float dt = clock.update();
         if (game.isRunning())
             game.tick(dt);
     }
