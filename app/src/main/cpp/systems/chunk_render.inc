@@ -33,12 +33,16 @@
                     int occlusion = 0;
                     const int ox4[4] = {-1, 1, 0, 0}, oz4[4] = {0, 0, -1, 1};
                     for (int n = 0; n < 4; n++)
-                        if (localSolid(x + ox4[n], y, z + oz4[n])) occlusion++;
-                    if (localSolid(x, y + 1, z)) occlusion += 2;
-                    if (localSolid(x, y - 1, z)) occlusion++;
+                        if (localSolid(x + ox4[n], y, z + oz4[n]))
+                            occlusion++;
+                    if (localSolid(x, y + 1, z))
+                        occlusion += 2;
+                    if (localSolid(x, y - 1, z))
+                        occlusion++;
                     for (int dz = -1; dz <= 1; dz += 2)
                         for (int dx = -1; dx <= 1; dx += 2)
-                            if (localSolid(x + dx, y, z + dz)) occlusion++;
+                            if (localSolid(x + dx, y, z + dz))
+                                occlusion++;
                     // Horizon shadow samples follow the rotating sun vector.
                     float sunShadow = 1.0f;
                     if (!flatWorld) {
@@ -52,7 +56,8 @@
                             }
                         }
                     }
-                    float blockLight = std::max(.20f, ambient * (1.0f - occlusion * .055f) * sunShadow);
+                    float blockLight =
+                        std::max(.20f, ambient * (1.0f - occlusion * .055f) * sunShadow);
                     if (b == 1) {
                         bool underTree = false;
                         for (int dz = -2; dz <= 2 && !underTree; dz++)
