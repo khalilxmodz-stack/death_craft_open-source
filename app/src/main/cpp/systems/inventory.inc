@@ -91,27 +91,64 @@
         }
         return capacity >= amount;
     }
+    // Matches shaped recipes at any grid offset and in either horizontal orientation.
+    bool recipeMatches(const CraftRecipe& recipe, std::array<bool, 9>& consumed) const {
+        consumed.fill(false);
+        const int side = craftingTableOpen ? 3 : 2;
+        int minX = 3, minY = 3, maxX = -1, maxY = -1;
+        for (int row = 0; row < 3; ++row)
+            for (int col = 0; col < 3; ++col)
+                if (recipe.pattern[row * 3 + col]) {
+                    minX = std::min(minX, col);
+                    minY = std::min(minY, row);
+                    maxX = std::max(maxX, col);
+                    maxY = std::max(maxY, row);
+                }
+        if (maxX < minX || maxY < minY)
+            return false;
+        const int patternW = maxX - minX + 1, patternH = maxY - minY + 1;
+        if (patternW > side || patternH > side)
+            return false;
+        for (int mirror = 0; mirror < 2; ++mirror)
+            for (int offsetY = 0; offsetY <= side - patternH; ++offsetY)
+                for (int offsetX = 0; offsetX <= side - patternW; ++offsetX) {
+                    bool match = true;
+                    std::array<bool, 9> candidate{};
+                    for (int row = 0; row < 3 && match; ++row)
+                        for (int col = 0; col < 3; ++col) {
+                            const int index = row * 3 + col;
+                            const uint8_t actual = craftingGrid[index].count > 0
+                                                       ? craftingGrid[index].id
+                                                       : 0;
+                            uint8_t expected = 0;
+                            if (row < side && col < side &&
+                                row >= offsetY && row < offsetY + patternH &&
+                                col >= offsetX && col < offsetX + patternW) {
+                                const int px = mirror ? maxX - (col - offsetX) + minX
+                                                      : minX + (col - offsetX);
+                                const int py = minY + (row - offsetY);
+                                expected = recipe.pattern[py * 3 + px];
+                            }
+                            if (actual != expected) {
+                                match = false;
+                                break;
+                            }
+                            if (expected)
+                                candidate[index] = true;
+                        }
+                    if (match) {
+                        consumed = candidate;
+                        return true;
+                    }
+                }
+        return false;
+    }
     // Returns a matching recipe only when the crafting-grid size permits it.
     const CraftRecipe* craftingResult() const {
-        for (const auto& recipe : craftingRecipes()) {
-            if (recipe.tableOnly && !craftingTableOpen)
-                continue;
-            bool match = true;
-            for (int i = 0; i < 9; ++i) {
-                if (!craftingTableOpen && (i == 2 || i == 5 || i == 6 || i == 7 || i == 8) &&
-                    craftingGrid[i].count > 0) {
-                    match = false;
-                    break;
-                }
-                const uint8_t actual = craftingGrid[i].count > 0 ? craftingGrid[i].id : 0;
-                if (actual != recipe.pattern[i]) {
-                    match = false;
-                    break;
-                }
-            }
-            if (match)
+        std::array<bool, 9> consumed{};
+        for (const auto& recipe : craftingRecipes())
+            if ((!recipe.tableOnly || craftingTableOpen) && recipeMatches(recipe, consumed))
                 return &recipe;
-        }
         return nullptr;
     }
     // Crafts one result from the grid, consuming one item from each occupied pattern cell.
@@ -129,8 +166,10 @@
         }
         if (!addItem(recipe->result, recipe->count))
             return;
+        std::array<bool, 9> consumed{};
+        recipeMatches(*recipe, consumed);
         for (int i = 0; i < 9; ++i) {
-            if (recipe->pattern[i] && craftingGrid[i].count > 0) {
+            if (consumed[i] && craftingGrid[i].count > 0) {
                 --craftingGrid[i].count;
                 if (!craftingGrid[i].count)
                     craftingGrid[i].id = 0;
