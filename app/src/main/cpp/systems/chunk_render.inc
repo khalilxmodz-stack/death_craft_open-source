@@ -65,7 +65,13 @@
                             blockLight *= .88f;
                     }
                     float X = (float)(ox + x), Y = (float)y, Z = (float)(oz + z);
-                    const float blockTop = Y + (b == 9 ? .88f : 1.0f);
+                    float fluidHeight = .92f;
+                    if (b == 9) {
+                        auto waterLevel = waterFlowDepth.find({ox + x, y, oz + z});
+                        if (waterLevel != waterFlowDepth.end() && waterLevel->second != 255)
+                            fluidHeight = std::clamp(1.0f - waterLevel->second * .10f, .22f, .92f);
+                    }
+                    const float blockTop = Y + (b == 9 ? fluidHeight : 1.0f);
                     V3 p000{X, Y, Z}, p100{X + 1, Y, Z}, p110{X + 1, blockTop, Z},
                         p010{X, blockTop, Z};
                     V3 p001{X, Y, Z + 1}, p101{X + 1, Y, Z + 1}, p111{X + 1, blockTop, Z + 1},
@@ -214,7 +220,7 @@
                         box(X + .07f, Y + .64f, Z + .70f, X + .93f, Y + .82f, Z + .95f, 14);
                         box(X + .045f, Y + .78f, Z + .045f, X + .955f, Y + .84f, Z + .12f, 4);
                     } else {
-                        if (!localSolid(x, y, z - 1) && c.get(x, y, z - 1) != 9)
+                        if (!localSolid(x, y, z - 1) && blockAt(ox + x, y, oz + z - 1) != 9)
                             addBlockFace(c.mesh,
                                          p000,
                                          p100,
@@ -226,7 +232,7 @@
                                          y,
                                          oz + z,
                                          blockLight);
-                        if (!localSolid(x, y, z + 1) && c.get(x, y, z + 1) != 9)
+                        if (!localSolid(x, y, z + 1) && blockAt(ox + x, y, oz + z + 1) != 9)
                             addBlockFace(c.mesh,
                                          p101,
                                          p001,
@@ -238,7 +244,7 @@
                                          y,
                                          oz + z,
                                          blockLight);
-                        if (!localSolid(x, y + 1, z) && c.get(x, y + 1, z) != 9)
+                        if (!localSolid(x, y + 1, z) && blockAt(ox + x, y + 1, oz + z) != 9)
                             addBlockFace(c.mesh,
                                          p010,
                                          p110,
@@ -250,7 +256,7 @@
                                          y,
                                          oz + z,
                                          blockLight);
-                        if (!localSolid(x, y - 1, z) && c.get(x, y - 1, z) != 9)
+                        if (!localSolid(x, y - 1, z) && blockAt(ox + x, y - 1, oz + z) != 9)
                             addBlockFace(c.mesh,
                                          p001,
                                          p101,
