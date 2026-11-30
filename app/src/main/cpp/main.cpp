@@ -254,6 +254,8 @@ class Game {
     std::map<std::tuple<int, int, int>, uint8_t> edits;
     // Player world position, camera angles, and vertical movement velocity.
     float px = 0, feet = 1.0f, pz = 0, yaw = 0, pitch = 0, vx = 0, vy = 0, vz = 0;
+    // Smoothed first-person gait: rhythmic camera bob while grounded movement is active.
+    float walkPhase = 0.0f, walkBob = 0.0f;
     // Fall tracking, grounded state, and current movement input.
     float fallStartFeet = 0, fallPeakFeet = 0;
     bool fallTracking = false;
