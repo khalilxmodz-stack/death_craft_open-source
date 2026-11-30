@@ -123,26 +123,33 @@ static float terrainNoise(float x, float z) {
 }
 // Combines noise layers to calculate the height of the terrain surface.
 static int terrainHeight(int x, int z) {
-    // Broad continental shapes keep large regions readable instead of noisy.
-    float continent = terrainNoise(x * .0065f + 17.0f, z * .0065f - 31.0f);
-    float broad = terrainNoise(x * .014f + 71.0f, z * .014f - 59.0f);
-    float hills = terrainNoise(x * .038f - 43.0f, z * .038f + 11.0f);
-    float detail = terrainNoise(x * .125f + 107.0f, z * .125f - 83.0f);
-    // Mountain chains are masked ridged noise, with narrow crests and broad foothills.
-    float mountainMask = std::clamp(
-        (terrainNoise(x * .0082f + 193.0f, z * .0082f - 157.0f) - .43f) * 2.7f, 0.0f, 1.0f);
-    float ridgeNoise = terrainNoise(x * .021f - 37.0f, z * .021f + 91.0f);
-    float ridge = 1.0f - std::abs(ridgeNoise * 2.0f - 1.0f);
-    float peakNoise = terrainNoise(x * .047f + 129.0f, z * .047f - 147.0f);
-    float peaks = std::pow(std::max(0.0f, (ridge - .54f) / .46f), 2.15f) * 24.0f +
-                  std::pow(std::max(0.0f, (peakNoise - .58f) / .42f), 1.8f) * 11.0f;
-    float foothills = std::pow(std::max(0.0f, (ridgeNoise - .38f) / .62f), 1.25f) * 12.0f;
-    float mountain = mountainMask * (peaks + foothills);
-    float valleyNoise = terrainNoise(x * .018f - 211.0f, z * .018f + 173.0f);
-    float valleyCut = std::pow(std::max(0.0f, (valleyNoise - .70f) / .30f), 1.35f) * 9.0f;
-    float base = 43.0f + (continent - .5f) * 8.0f + (broad - .5f) * 6.0f + (hills - .5f) * 8.0f +
-                 (detail - .5f) * 1.8f;
-    return std::clamp((int)std::lround(base + mountain - valleyCut), 34, HEIGHT - 7);
+    // Minecraft-like biome-scale terrain: continents, rolling plains, mountain
+    // ranges, sharp ridges, erosion valleys and high alpine peaks.
+    const float continental = terrainNoise(x * .0048f + 17.0f, z * .0048f - 31.0f);
+    const float landform = terrainNoise(x * .010f + 71.0f, z * .010f - 59.0f);
+    const float hills = terrainNoise(x * .027f - 43.0f, z * .027f + 11.0f);
+    const float detail = terrainNoise(x * .092f + 107.0f, z * .092f - 83.0f);
+    const float biome = terrainNoise(x * .013f + 193.0f, z * .013f - 157.0f);
+
+    // Lowlands and plains blend into rolling foothills; mountains form
+    // coherent large-scale chains rather than isolated noisy spikes.
+    const float mountainMask = std::clamp((biome - .39f) * 3.1f, 0.0f, 1.0f);
+    const float ridgeSample = terrainNoise(x * .016f - 37.0f, z * .016f + 91.0f);
+    const float ridge = 1.0f - std::abs(2.0f * ridgeSample - 1.0f);
+    const float ridgeSharp = std::pow(std::max(0.0f, (ridge - .40f) / .60f), 2.6f);
+    const float peakDetail = terrainNoise(x * .036f + 129.0f, z * .036f - 147.0f);
+    const float peaks = ridgeSharp * (42.0f + peakDetail * 20.0f);
+    const float foothills = std::pow(std::max(0.0f, (ridgeSample - .32f) / .68f), 1.35f) * 22.0f;
+    const float mountains = mountainMask * (peaks + foothills);
+
+    // Erosion-like broad valley cuts and river corridors.
+    const float valley = terrainNoise(x * .011f - 211.0f, z * .011f + 173.0f);
+    const float valleyCut = std::pow(std::max(0.0f, (valley - .64f) / .36f), 1.5f) * 17.0f;
+    const float base = 39.0f + (continental - .5f) * 14.0f +
+                       (landform - .5f) * 12.0f + (hills - .5f) * 13.0f +
+                       (detail - .5f) * 2.4f;
+    const float height = base + mountains - valleyCut;
+    return std::clamp((int)std::lround(height), 30, HEIGHT - 5);
 }
 // Packs two signed chunk coordinates into one stable map key.
 static uint64_t chunkKey(int x, int z) {
