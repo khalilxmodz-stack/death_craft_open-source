@@ -32,7 +32,7 @@
 
 // Core world dimensions and shared mathematical constants.
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "DeathCraft", __VA_ARGS__)
-static constexpr int CS = 16, HEIGHT = 64;
+static constexpr int CS = 16, HEIGHT = 96;
 static constexpr float PI = 3.14159265f;
 static constexpr int SEA_LEVEL = 46;
 
@@ -123,21 +123,27 @@ static float terrainNoise(float x, float z) {
 }
 // Combines noise layers to calculate the height of the terrain surface.
 static int terrainHeight(int x, int z) {
-    float broad = terrainNoise(x * .014f + 17, z * .014f - 31);
-    float hills = terrainNoise(x * .052f - 43, z * .052f + 11);
-    float detail = terrainNoise(x * .145f + 71, z * .145f - 59);
-    float mountain = terrainNoise(x * .010f + 107, z * .010f - 83);
-    float peaks = terrainNoise(x * .031f - 37, z * .031f + 91);
-    float ridgeNoise = terrainNoise(x * .061f + 129, z * .061f - 147);
-    float valley = terrainNoise(x * .022f - 211, z * .022f + 173);
-    float small = (broad - .5f) * 5.2f + (hills - .5f) * 5.8f + (detail - .5f) * 1.45f;
-    float mask = std::clamp((mountain - .43f) * 2.25f, 0.0f, 1.0f);
-    float ridge = 1.0f - std::abs(peaks * 2.0f - 1.0f);
-    float high = mask * (std::pow(std::max(0.0f, (peaks - .40f) / .60f), 1.35f) * 18.0f +
-                         std::pow(std::max(0.0f, (ridgeNoise - .68f) / .32f), 1.7f) * 8.0f +
-                         std::pow(std::max(0.0f, (ridge - .72f) / .28f), 2.0f) * 5.0f);
-    float valleyCut = std::pow(std::max(0.0f, (valley - .68f) / .32f), 1.4f) * 5.0f;
-    return std::clamp((int)std::lround(45.0f + small + high - valleyCut), 38, HEIGHT - 7);
+    // Broad continental shapes keep large regions readable instead of noisy.
+    float continent = terrainNoise(x * .0065f + 17.0f, z * .0065f - 31.0f);
+    float broad = terrainNoise(x * .014f + 71.0f, z * .014f - 59.0f);
+    float hills = terrainNoise(x * .038f - 43.0f, z * .038f + 11.0f);
+    float detail = terrainNoise(x * .125f + 107.0f, z * .125f - 83.0f);
+    // Mountain chains are masked ridged noise, with narrow crests and broad foothills.
+    float mountainMask = std::clamp((terrainNoise(x * .0082f + 193.0f,
+                                                   z * .0082f - 157.0f) - .43f) * 2.7f,
+                                    0.0f, 1.0f);
+    float ridgeNoise = terrainNoise(x * .021f - 37.0f, z * .021f + 91.0f);
+    float ridge = 1.0f - std::abs(ridgeNoise * 2.0f - 1.0f);
+    float peakNoise = terrainNoise(x * .047f + 129.0f, z * .047f - 147.0f);
+    float peaks = std::pow(std::max(0.0f, (ridge - .54f) / .46f), 2.15f) * 24.0f +
+                  std::pow(std::max(0.0f, (peakNoise - .58f) / .42f), 1.8f) * 11.0f;
+    float foothills = std::pow(std::max(0.0f, (ridgeNoise - .38f) / .62f), 1.25f) * 12.0f;
+    float mountain = mountainMask * (peaks + foothills);
+    float valleyNoise = terrainNoise(x * .018f - 211.0f, z * .018f + 173.0f);
+    float valleyCut = std::pow(std::max(0.0f, (valleyNoise - .70f) / .30f), 1.35f) * 9.0f;
+    float base = 43.0f + (continent - .5f) * 8.0f + (broad - .5f) * 6.0f +
+                 (hills - .5f) * 8.0f + (detail - .5f) * 1.8f;
+    return std::clamp((int)std::lround(base + mountain - valleyCut), 34, HEIGHT - 7);
 }
 // Packs two signed chunk coordinates into one stable map key.
 static uint64_t chunkKey(int x, int z) {
