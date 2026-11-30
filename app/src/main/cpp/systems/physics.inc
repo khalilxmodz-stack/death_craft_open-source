@@ -1,6 +1,6 @@
-// Death Craft player physics.
-// Independent C++ implementation informed by common voxel-physics techniques.
-// Coordinates use block units; the player's position is at the center of the feet.
+    // Death Craft player physics.
+    // Independent C++ implementation informed by common voxel-physics techniques.
+    // Coordinates use block units; the player's position is at the center of the feet.
 
     static constexpr float PHYSICS_HALF_WIDTH = 0.30f;
     static constexpr float PHYSICS_PLAYER_HEIGHT = 1.80f;
@@ -12,8 +12,7 @@
         const int minX = (int)std::floor(x - PHYSICS_HALF_WIDTH + PHYSICS_EPSILON);
         const int maxX = (int)std::floor(x + PHYSICS_HALF_WIDTH - PHYSICS_EPSILON);
         const int minY = (int)std::floor(feetY + PHYSICS_EPSILON);
-        const int maxY =
-            (int)std::floor(feetY + PHYSICS_PLAYER_HEIGHT - PHYSICS_EPSILON);
+        const int maxY = (int)std::floor(feetY + PHYSICS_PLAYER_HEIGHT - PHYSICS_EPSILON);
         const int minZ = (int)std::floor(z - PHYSICS_HALF_WIDTH + PHYSICS_EPSILON);
         const int maxZ = (int)std::floor(z + PHYSICS_HALF_WIDTH - PHYSICS_EPSILON);
 
@@ -66,8 +65,7 @@
                 bool stepped = false;
                 if (grounded && vy <= 0.0f) {
                     const float target = physicsStepTarget(nextX, pz);
-                    if (target > feet + 0.001f &&
-                        target <= feet + PHYSICS_STEP_HEIGHT + 0.001f &&
+                    if (target > feet + 0.001f && target <= feet + PHYSICS_STEP_HEIGHT + 0.001f &&
                         !physicsCollidesAt(nextX, target, pz)) {
                         feet = target;
                         px = nextX;
@@ -86,8 +84,7 @@
                 bool stepped = false;
                 if (grounded && vy <= 0.0f) {
                     const float target = physicsStepTarget(px, nextZ);
-                    if (target > feet + 0.001f &&
-                        target <= feet + PHYSICS_STEP_HEIGHT + 0.001f &&
+                    if (target > feet + 0.001f && target <= feet + PHYSICS_STEP_HEIGHT + 0.001f &&
                         !physicsCollidesAt(px, target, nextZ)) {
                         feet = target;
                         pz = nextZ;

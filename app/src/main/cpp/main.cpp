@@ -314,9 +314,9 @@ class Game {
 #include "systems/inventory.inc"
 #include "systems/lan.inc"
 #include "systems/menu.inc"
+#include "systems/physics.inc"
 #include "systems/player.inc"
 #include "systems/world.inc"
-#include "systems/physics.inc"
 #include "systems/world_update.inc"
 
     // Converts a touch position into normalized joystick movement input.
