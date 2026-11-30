@@ -117,15 +117,14 @@
                     for (int row = 0; row < 3 && match; ++row)
                         for (int col = 0; col < 3; ++col) {
                             const int index = row * 3 + col;
-                            const uint8_t actual = craftingGrid[index].count > 0
-                                                       ? craftingGrid[index].id
-                                                       : 0;
+                            const uint8_t actual =
+                                craftingGrid[index].count > 0 ? craftingGrid[index].id : 0;
                             uint8_t expected = 0;
-                            if (row < side && col < side &&
-                                row >= offsetY && row < offsetY + patternH &&
-                                col >= offsetX && col < offsetX + patternW) {
-                                const int px = mirror ? maxX - (col - offsetX) + minX
-                                                      : minX + (col - offsetX);
+                            if (row < side && col < side && row >= offsetY &&
+                                row < offsetY + patternH && col >= offsetX &&
+                                col < offsetX + patternW) {
+                                const int px =
+                                    mirror ? maxX - (col - offsetX) + minX : minX + (col - offsetX);
                                 const int py = minY + (row - offsetY);
                                 expected = recipe.pattern[py * 3 + px];
                             }
