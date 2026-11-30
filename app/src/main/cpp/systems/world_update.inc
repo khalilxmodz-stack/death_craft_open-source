@@ -185,44 +185,72 @@
             blockParticles.push_back(p);
         }
     }
-    // Advances water flow and updates affected block regions.
+    // Tick-based finite water simulation: source blocks, falling columns, horizontal levels,
+    // source regeneration, and withdrawal of unsupported flowing water.
     void updateWaterSimulation(float dt) {
         if (lanMode == 2)
             return;  // LAN clients display the host's authoritative fluid updates.
         waterSimulationTimer += dt;
-        if (waterSimulationTimer < .24f)
+        if (waterSimulationTimer < .20f)
             return;
         waterSimulationTimer = 0.0f;
         const int centerX = (int)std::floor(px), centerZ = (int)std::floor(pz);
-        std::vector<std::tuple<int, int, int>> cells;
+        using WaterCell = std::tuple<int, int, int>;
+        std::vector<WaterCell> cells;
+        cells.reserve(320);
         for (const auto& entry : chunks) {
             const Chunk& chunk = entry.second;
-            int ox = chunk.cx * CS, oz = chunk.cz * CS;
-            if (std::abs(ox + CS / 2 - centerX) > 11 || std::abs(oz + CS / 2 - centerZ) > 11)
+            const int ox = chunk.cx * CS, oz = chunk.cz * CS;
+            if (std::abs(ox + CS / 2 - centerX) > 12 ||
+                std::abs(oz + CS / 2 - centerZ) > 12)
                 continue;
-            for (int y = 0; y < HEIGHT; y++)
-                for (int z = 0; z < CS; z++)
-                    for (int x = 0; x < CS; x++) {
+            for (int y = 0; y < HEIGHT; ++y)
+                for (int z = 0; z < CS; ++z)
+                    for (int x = 0; x < CS; ++x) {
                         if (chunk.get(x, y, z) != 9)
                             continue;
-                        int wx = ox + x, wz = oz + z;
-                        if (std::abs(wx - centerX) <= 10 && std::abs(wz - centerZ) <= 10) {
-                            cells.emplace_back(wx, y, wz);
-                            if (cells.size() >= 180)
-                                break;
+                        const int wx = ox + x, wz = oz + z;
+                        if (std::abs(wx - centerX) > 10 || std::abs(wz - centerZ) > 10)
+                            continue;
+                        WaterCell cell{wx, y, wz};
+                        auto depth = waterFlowDepth.find(cell);
+                        if (depth == waterFlowDepth.end()) {
+                            auto edit = edits.find(cell);
+                            if ((edit != edits.end() && edit->second == 9) ||
+                                (y == SEA_LEVEL - 1 && groundHeight(wx, wz) < SEA_LEVEL))
+                                waterFlowDepth[cell] = 0; // Player-placed or ocean surface source.
+                            else if (y < SEA_LEVEL)
+                                waterFlowDepth[cell] = 255; // Static ocean body, not a source at every depth.
+                            else
+                                waterFlowDepth[cell] = 1; // Legacy/save water becomes a finite flow.
                         }
+                        cells.push_back(cell);
+                        if (cells.size() >= 320)
+                            break;
                     }
-            if (cells.size() >= 180)
+            if (cells.size() >= 320)
                 break;
         }
-        int flowed = 0;
-        auto flowTo = [&](int x, int y, int z, uint8_t depth) {
-            if (flowed >= 20 || y < 0 || y >= HEIGHT || blockAt(x, y, z) != 0)
-                return;
+        static const int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        auto depthAt = [&](int x, int y, int z) -> int {
+            if (blockAt(x, y, z) != 9)
+                return -1;
+            WaterCell cell{x, y, z};
+            auto it = waterFlowDepth.find(cell);
+            if (it != waterFlowDepth.end())
+                return (int)it->second;
+            if (y == SEA_LEVEL - 1 && groundHeight(x, z) < SEA_LEVEL)
+                return 0;
+            return y < SEA_LEVEL ? 255 : 1;
+        };
+        int changed = 0;
+        auto setWater = [&](int x, int y, int z, uint8_t level) {
+            if (changed >= 24 || y < 0 || y >= HEIGHT || blockAt(x, y, z) != 0)
+                return false;
             Chunk& target = ensureChunk(floorDiv(x, CS), floorDiv(z, CS));
             target.set(modp(x, CS), y, modp(z, CS), 9);
             edits[{x, y, z}] = 9;
-            waterFlowDepth[{x, y, z}] = depth;
+            waterFlowDepth[{x, y, z}] = level;
             markBlockDirty(x, y, z);
             if (lanMode == 1) {
                 LanPacket packet{};
@@ -234,40 +262,85 @@
                 packet.block = 9;
                 sendLan(packet);
             }
-            flowed++;
+            ++changed;
+            return true;
         };
-        static const int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (const auto& cell : cells) {
-            if (flowed >= 20)
+        auto removeFlow = [&](int x, int y, int z) {
+            if (changed >= 24)
+                return;
+            Chunk& target = ensureChunk(floorDiv(x, CS), floorDiv(z, CS));
+            target.set(modp(x, CS), y, modp(z, CS), 0);
+            edits[{x, y, z}] = 0;
+            waterFlowDepth.erase({x, y, z});
+            markBlockDirty(x, y, z);
+            if (lanMode == 1) {
+                LanPacket packet{};
+                packet.type = 3;
+                packet.player = networkId;
+                packet.bx = x;
+                packet.by = y;
+                packet.bz = z;
+                packet.block = 0;
+                sendLan(packet);
+            }
+            ++changed;
+        };
+        // First retract flowing cells that have lost their upstream supply.
+        for (const WaterCell& cell : cells) {
+            if (changed >= 24)
                 break;
-            int x = std::get<0>(cell), y = std::get<1>(cell), z = std::get<2>(cell);
-            uint8_t depth = 0;
-            auto d = waterFlowDepth.find(cell);
-            if (d != waterFlowDepth.end())
-                depth = d->second;
-            // Gravity wins: a falling stream keeps descending before spreading sideways.
+            const int x = std::get<0>(cell), y = std::get<1>(cell), z = std::get<2>(cell);
+            const int level = depthAt(x, y, z);
+            if (level <= 0 || level == 255)
+                continue;
+            bool supplied = y + 1 < HEIGHT && depthAt(x, y + 1, z) >= 0;
+            for (const auto& dir : dirs)
+                if (depthAt(x + dir[0], y, z + dir[1]) >= 0 &&
+                    depthAt(x + dir[0], y, z + dir[1]) < level)
+                    supplied = true;
+            if (!supplied)
+                removeFlow(x, y, z);
+        }
+        changed = 0;
+        // Then advance gravity-first flow and bounded horizontal spread.
+        for (const WaterCell& cell : cells) {
+            if (changed >= 24)
+                break;
+            const int x = std::get<0>(cell), y = std::get<1>(cell), z = std::get<2>(cell);
+            if (blockAt(x, y, z) != 9)
+                continue;
+            const int level = depthAt(x, y, z);
+            if (level == 255 || level < 0)
+                continue;
             if (y > 0 && blockAt(x, y - 1, z) == 0) {
-                flowTo(x, y - 1, z, 0);
+                setWater(x, y - 1, z, (uint8_t)(level == 0 ? 1 : level));
                 continue;
             }
-            if (depth >= 5)
+            if (level >= 7)
                 continue;
-            // On landing, or when a block is removed beside it, water fans outward.
+            const bool floorSupport = y == 0 || solid(x, y - 1, z) ||
+                                     blockAt(x, y - 1, z) == 9;
+            if (!floorSupport)
+                continue;
+            int sourceNeighbors = 0;
+            for (const auto& dir : dirs)
+                if (depthAt(x + dir[0], y, z + dir[1]) == 0)
+                    ++sourceNeighbors;
             for (const auto& dir : dirs) {
-                int nx = x + dir[0], nz = z + dir[1];
+                const int nx = x + dir[0], nz = z + dir[1];
                 if (blockAt(nx, y, nz) != 0)
                     continue;
-                if (y > 0 && blockAt(nx, y - 1, nz) == 0)
-                    continue;
-                flowTo(nx, y, nz, (uint8_t)(depth + 1));
-                if (flowed >= 20)
+                // Two adjacent sources over a floor can create a new infinite source.
+                const uint8_t nextLevel = sourceNeighbors >= 2 ? 0 : (uint8_t)(level + 1);
+                setWater(nx, y, nz, nextLevel);
+                if (changed >= 24)
                     break;
             }
         }
-        if (waterFlowDepth.size() > 6000) {
+        if (waterFlowDepth.size() > 8000) {
             for (auto it = waterFlowDepth.begin(); it != waterFlowDepth.end();) {
-                int x = std::get<0>(it->first), z = std::get<2>(it->first);
-                if (std::abs(x - centerX) > 24 || std::abs(z - centerZ) > 24)
+                const int x = std::get<0>(it->first), z = std::get<2>(it->first);
+                if (std::abs(x - centerX) > 28 || std::abs(z - centerZ) > 28)
                     it = waterFlowDepth.erase(it);
                 else
                     ++it;
@@ -284,7 +357,7 @@
         V3 forward{
             std::sin(yaw) * std::cos(pitch), std::sin(pitch), -std::cos(yaw) * std::cos(pitch)};
         V3 origin{px + forward.x * .72f + right.x * .34f - up.x * .34f,
-                  feet + 1.62f + forward.y * .72f + right.y * .34f - up.y * .34f,
+                  feet + 1.62f + walkBob + forward.y * .72f + right.y * .34f - up.y * .34f,
                   pz + forward.z * .72f + right.z * .34f - up.z * .34f};
         float swing =
             swordCooldown > 0 ? std::sin((.34f - swordCooldown) / .34f * PI) * .62f : 0.0f;
@@ -376,7 +449,7 @@
         V3 forward{
             std::sin(yaw) * std::cos(pitch), std::sin(pitch), -std::cos(yaw) * std::cos(pitch)};
         V3 origin{px + forward.x * .68f + right.x * .34f - up.x * .34f,
-                  feet + 1.62f + forward.y * .68f + right.y * .34f - up.y * .34f,
+                  feet + 1.62f + walkBob + forward.y * .68f + right.y * .34f - up.y * .34f,
                   pz + forward.z * .68f + right.z * .34f - up.z * .34f};
         float swing =
             swordCooldown > 0 ? std::sin((.34f - swordCooldown) / .34f * PI) * .38f : 0.0f;
@@ -514,7 +587,7 @@
                         std::sin(pitch),
                         -std::cos(yaw) * std::cos(pitch)};
             V3 origin{px + forward.x * .66f + right.x * .34f - up.x * .34f,
-                      feet + 1.62f + forward.y * .66f + right.y * .34f - up.y * .34f,
+                      feet + 1.62f + walkBob + forward.y * .66f + right.y * .34f - up.y * .34f,
                       pz + forward.z * .66f + right.z * .34f - up.z * .34f};
             auto pt = [&](float x, float y, float z) {
                 return V3{origin.x + right.x * x + up.x * y + forward.x * z,
@@ -1186,6 +1259,13 @@
             bool walkingInput = mag > .12f;
             bool walkingNow = walkingInput && grounded && !swimming && !spectatorMode;
             if (walkingNow) {
+                walkPhase += dt * (sprintHeld ? 12.5f : 8.8f);
+                float bobTarget = std::sin(walkPhase) * (sprintHeld ? .045f : .030f);
+                walkBob += (bobTarget - walkBob) * std::min(1.0f, dt * 12.0f);
+            } else {
+                walkBob *= std::max(0.0f, 1.0f - dt * 8.0f);
+            }
+            if (walkingNow) {
                 if (!footstepActive) {
                     playSound(1);
                     footstepActive = true;
@@ -1260,7 +1340,7 @@
                                   (float)width / height,
                                   .1f,
                                   std::max(120.0f, (float)drawDistance * CS * 2.5f)),
-                      camera(px, feet + 1.62f, pz, yaw, pitch));
+                      camera(px, feet + 1.62f + walkBob, pz, yaw, pitch));
         drawSkyDecor(vp);
         glClear(GL_DEPTH_BUFFER_BIT);
         std::array<std::array<float, 4>, 6> frustum{};
