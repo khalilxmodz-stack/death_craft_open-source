@@ -38,6 +38,7 @@ ATLAS = {
     "jump_button.png": "gui/controls/jump.png",
     "attack_button.png": "gui/controls/large_button.png",
     "place_button.png": "gui/controls/large_button_pressed.png",
+    "planks_texture.png": "blocks/planks_oak.png",
 }
 
 
