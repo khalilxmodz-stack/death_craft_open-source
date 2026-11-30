@@ -145,9 +145,8 @@ static int terrainHeight(int x, int z) {
     // Erosion-like broad valley cuts and river corridors.
     const float valley = terrainNoise(x * .011f - 211.0f, z * .011f + 173.0f);
     const float valleyCut = std::pow(std::max(0.0f, (valley - .64f) / .36f), 1.5f) * 17.0f;
-    const float base = 39.0f + (continental - .5f) * 14.0f +
-                       (landform - .5f) * 12.0f + (hills - .5f) * 13.0f +
-                       (detail - .5f) * 2.4f;
+    const float base = 39.0f + (continental - .5f) * 14.0f + (landform - .5f) * 12.0f +
+                       (hills - .5f) * 13.0f + (detail - .5f) * 2.4f;
     const float height = base + mountains - valleyCut;
     return std::clamp((int)std::lround(height), 30, HEIGHT - 5);
 }
