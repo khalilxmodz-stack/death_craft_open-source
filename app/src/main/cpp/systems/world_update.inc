@@ -203,9 +203,11 @@
             const int ox = chunk.cx * CS, oz = chunk.cz * CS;
             if (std::abs(ox + CS / 2 - centerX) > 12 || std::abs(oz + CS / 2 - centerZ) > 12)
                 continue;
-            for (int y = 0; y < HEIGHT; ++y)
-                for (int z = 0; z < CS; ++z)
-                    for (int x = 0; x < CS; ++x) {
+            // Enforce the scan budget across all three loop levels. A break in
+            // the innermost loop alone still scans the rest of the chunk.
+            for (int y = 0; y < HEIGHT && cells.size() < 320; ++y)
+                for (int z = 0; z < CS && cells.size() < 320; ++z)
+                    for (int x = 0; x < CS && cells.size() < 320; ++x) {
                         if (chunk.get(x, y, z) != 9)
                             continue;
                         const int wx = ox + x, wz = oz + z;
