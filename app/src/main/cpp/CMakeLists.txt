@@ -8,7 +8,7 @@ target_include_directories(android_native_app_glue PUBLIC
     "${CMAKE_ANDROID_NDK}/sources/android/native_app_glue"
 )
 
-add_library(deathcraft SHARED main.cpp)
+add_library(deathcraft SHARED main.cpp engine/core/engine_time.cpp)
 target_compile_features(deathcraft PRIVATE cxx_std_20)
 target_compile_options(deathcraft PRIVATE -O2 -Wall -Wextra)
 
