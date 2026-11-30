@@ -33,7 +33,20 @@
                     for (int n = 0; n < 4; n++)
                         if (localSolid(x + ox4[n], y, z + oz4[n]))
                             occlusion++;
-                    float blockLight = std::max(.68f, ambient * (1.0f - occlusion * .045f));
+                    // Directional terrain shadow approximation: sample the sunward
+                    // horizon. This bakes stable soft block shadows into chunk vertex colors.
+                    float sunShadow = 1.0f;
+                    if (!flatWorld) {
+                        for (int step = 1; step <= 5; step++) {
+                            int horizon = groundHeight(ox + x + step, oz + z + step);
+                            if (horizon > y + (int)std::floor(step * .52f)) {
+                                sunShadow = step <= 2 ? .52f : .68f;
+                                break;
+                            }
+                        }
+                    }
+                    float blockLight = std::max(.30f,
+                        ambient * (1.0f - occlusion * .095f) * sunShadow);
                     if (b == 1) {
                         bool underTree = false;
                         for (int dz = -2; dz <= 2 && !underTree; dz++)

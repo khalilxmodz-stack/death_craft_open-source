@@ -412,15 +412,23 @@
                 int wx = ox + x, wz = oz + z, h = groundHeight(wx, wz);
                 for (int y = 0; y < h; y++) {
                     bool cave = false;
-                    if (y > 2 && y < h - 3) {
-                        float tunnel = terrainNoise((wx + y * 1.35f) * .061f + 31.0f,
-                                                    (wz - y * .78f) * .061f - 19.0f);
-                        float chamber = terrainNoise((wx - y * .42f) * .092f - 73.0f,
-                                                     (wz + y * .55f) * .092f + 47.0f);
-                        float branch = terrainNoise((wx + y * .31f) * .135f + 117.0f,
-                                                    (wz - y * .27f) * .135f - 91.0f);
-                        cave =
-                            (tunnel > .705f && chamber > .46f) || (tunnel > .76f && branch > .55f);
+                    if (y > 3 && y < h - 3) {
+                        // 3D-warped cheese caves and intersecting spaghetti tunnels.
+                        // Distinct scales produce long connected systems plus occasional rooms.
+                        float cheese = terrainNoise((wx + y * .31f) * .034f + 31.0f,
+                                                     (wz - y * .24f) * .034f - 19.0f);
+                        float tunnelA = terrainNoise((wx + y * 1.42f) * .057f + 117.0f,
+                                                      (wz - y * .83f) * .057f - 91.0f);
+                        float tunnelB = terrainNoise((wx - y * .92f) * .063f - 73.0f,
+                                                      (wz + y * .61f) * .063f + 47.0f);
+                        float chamber = terrainNoise((wx - y * .42f) * .086f - 173.0f,
+                                                      (wz + y * .55f) * .086f + 147.0f);
+                        float branch = terrainNoise((wx + y * .27f) * .119f + 211.0f,
+                                                     (wz - y * .33f) * .119f - 131.0f);
+                        cave = (cheese > .715f && tunnelA > .47f) ||
+                               (tunnelA > .735f && tunnelB > .57f) ||
+                               (chamber > .70f && cheese > .56f) ||
+                               (tunnelA > .77f && branch > .53f);
                     }
                     if (y == 0) {
                         c.set(x, y, z, 19);
