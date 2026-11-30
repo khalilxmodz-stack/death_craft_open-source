@@ -38,13 +38,26 @@
         const uint8_t block = blockAt(x, y, z);
         float slipperiness = 0.60f;
         switch (block) {
-            case 29: slipperiness = 0.98f; break;   // Ice.
-            case 30: slipperiness = 0.98f; break;   // Packed ice.
-            case 31: slipperiness = 0.989f; break;  // Blue ice.
-            case 32: slipperiness = 0.80f; break;   // Slime.
-            case 33: slipperiness = 0.40f; break;   // Honey.
-            case 34: slipperiness = 0.40f; break;   // Soul sand.
-            default: break;
+            case 29:
+                slipperiness = 0.98f;
+                break;  // Ice.
+            case 30:
+                slipperiness = 0.98f;
+                break;  // Packed ice.
+            case 31:
+                slipperiness = 0.989f;
+                break;  // Blue ice.
+            case 32:
+                slipperiness = 0.80f;
+                break;  // Slime.
+            case 33:
+                slipperiness = 0.40f;
+                break;  // Honey.
+            case 34:
+                slipperiness = 0.40f;
+                break;  // Soul sand.
+            default:
+                break;
         }
         return slipperiness * 0.91f;
     }
@@ -162,8 +175,10 @@
             const float friction = std::pow(drag, tickScale);
             vx *= friction;
             vz *= friction;
-            if (std::abs(vx) < 0.002f) vx = 0.0f;
-            if (std::abs(vz) < 0.002f) vz = 0.0f;
+            if (std::abs(vx) < 0.002f)
+                vx = 0.0f;
+            if (std::abs(vz) < 0.002f)
+                vz = 0.0f;
             remaining -= step;
         }
     }

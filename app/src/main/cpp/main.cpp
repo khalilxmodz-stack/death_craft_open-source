@@ -628,12 +628,14 @@ class Game {
                 setJoy(x, y);
             } else if (x > .65f && y > .12f && y < .26f) {
                 sprintHeld = !sprintHeld;
-                if (sprintHeld) sneakHeld = false;
+                if (sprintHeld)
+                    sneakHeld = false;
                 status = sprintHeld ? "SPRINT ON" : "SPRINT OFF";
                 statusFrames = 55;
             } else if (x > .65f && y < -.65f) {
                 sneakHeld = !sneakHeld;
-                if (sneakHeld) sprintHeld = false;
+                if (sneakHeld)
+                    sprintHeld = false;
                 status = sneakHeld ? "SNEAK ON" : "SNEAK OFF";
                 statusFrames = 55;
             } else if (x > .65f && y < -.43f && y >= -.65f) {
