@@ -745,8 +745,11 @@
             for (int col = 0; col < gridSide; ++col) {
                 float gx = .43f + col * gridStep, gy = .26f - row * gridStep;
                 r(gx, gy - gridCell, gridCell, gridCell, {.02f, .02f, .025f});
-                r(gx + .004f, gy - gridCell + .004f,
-                  gridCell - .008f, gridCell - .008f, {.19f, .20f, .22f});
+                r(gx + .004f,
+                  gy - gridCell + .004f,
+                  gridCell - .008f,
+                  gridCell - .008f,
+                  {.19f, .20f, .22f});
             }
         r(.66f, .10f, .09f, .10f, {.04f, .05f, .07f});
         r(.666f, .106f, .078f, .088f, {.28f, .30f, .32f});
@@ -760,7 +763,8 @@
         if (dragIndex >= 0 && inventory[dragIndex].count)
             drawBlockIcon(inventory[dragIndex].id, dragX - .035f, dragY - .035f, .075f, .09f);
         if (dragCraftSlot >= 0 && craftingGrid[dragCraftSlot].count)
-            drawBlockIcon(craftingGrid[dragCraftSlot].id, dragX - .035f, dragY - .035f, .075f, .09f);
+            drawBlockIcon(
+                craftingGrid[dragCraftSlot].id, dragX - .035f, dragY - .035f, .075f, .09f);
         for (int row = 0; row < gridSide; ++row)
             for (int col = 0; col < gridSide; ++col) {
                 int slot = row * 3 + col;

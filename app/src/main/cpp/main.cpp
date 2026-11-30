@@ -723,8 +723,7 @@ class Game {
                 breaking = false;
                 breakTimer = 0;
             }
-            if (inventoryOpen && id == dragPointer &&
-                (dragIndex >= 0 || dragCraftSlot >= 0)) {
+            if (inventoryOpen && id == dragPointer && (dragIndex >= 0 || dragCraftSlot >= 0)) {
                 const int targetCraft = craftingSlotAt(x, y);
                 const int targetInventory = inventorySlotAt(x, y);
                 if (dragIndex >= 0) {
