@@ -164,11 +164,18 @@
             const float inputZ = -std::cos(yaw) * forward + std::sin(yaw) * side;
             const bool sprinting = sprintHeld && !sneakHeld && forward > 0.05f;
             const float modeScale = sneakHeld ? 0.30f : (sprinting ? 1.30f : 1.0f);
-            const float acceleration = swimming ? 0.90f : (grounded ? 1.96f : 0.40f);
+            const float acceleration = swimming ? 2.10f : (grounded ? 1.96f : 0.40f);
             vx += inputX * acceleration * modeScale * tickScale;
             vz += inputZ * acceleration * modeScale * tickScale;
+            const float maxSpeed = swimming ? 2.35f : (sneakHeld ? 1.45f : (sprinting ? 5.65f : 4.35f));
+            const float horizontalSpeed = std::sqrt(vx * vx + vz * vz);
+            if (horizontalSpeed > maxSpeed) {
+                const float scale = maxSpeed / horizontalSpeed;
+                vx *= scale;
+                vz *= scale;
+            }
 
-            float drag = swimming ? 0.80f : (grounded ? physicsGroundFriction() : 0.91f);
+            float drag = swimming ? 0.84f : (grounded ? physicsGroundFriction() : 0.91f);
             if (inputLength < 0.001f && !swimming && !grounded)
                 drag = 0.91f;
             movePlayerPhysics(vx * step, vz * step);
@@ -215,11 +222,14 @@
         while (remaining > 0.00001f) {
             const float step = std::min(PHYSICS_TICK, remaining);
             const float tickScale = step / PHYSICS_TICK;
-            if (swimming) {
+            const float immersion = waterImmersion();
+            if (immersion > 0.08f) {
                 grounded = false;
                 fallTracking = false;
-                vy = (vy - 8.0f * step) * std::pow(0.80f, tickScale);
-                vy = std::clamp(vy, -3.9f, 3.9f);
+                // Water adds buoyancy and strong drag; deeper immersion slows falling.
+                vy = (vy - 9.8f * step + 5.2f * immersion * step) *
+                     std::pow(0.82f, tickScale);
+                vy = std::clamp(vy, -3.2f, 3.4f);
                 if (movePlayerVertical(vy * step))
                     vy = 0.0f;
             } else {
