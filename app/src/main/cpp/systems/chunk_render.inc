@@ -563,10 +563,28 @@
     void drawAtlasIcon(int tile, float x, float y, float w, float h) {
         std::vector<float> icon;
         const float u0 = (tile + .04f) / 15.0f, u1 = (tile + .96f) / 15.0f;
-        addTri(icon, {x, y, 0}, {x + w, y, 0}, {x + w, y + h, 0},
-               {1, 1, 1}, u0, .04f, u1, .04f, u1, .96f);
-        addTri(icon, {x, y, 0}, {x + w, y + h, 0}, {x, y + h, 0},
-               {1, 1, 1}, u0, .04f, u1, .96f, u0, .96f);
+        addTri(icon,
+               {x, y, 0},
+               {x + w, y, 0},
+               {x + w, y + h, 0},
+               {1, 1, 1},
+               u0,
+               .04f,
+               u1,
+               .04f,
+               u1,
+               .96f);
+        addTri(icon,
+               {x, y, 0},
+               {x + w, y + h, 0},
+               {x, y + h, 0},
+               {1, 1, 1},
+               u0,
+               .04f,
+               u1,
+               .96f,
+               u0,
+               .96f);
         draw(icon, GL_TRIANGLES, identity(), 0, 0, 0, false, true, 0, false);
     }
     // Renders the in-game heads-up display and touch controls.
@@ -688,9 +706,9 @@
             if (inventory[i].count)
                 drawBlockIcon(inventory[i].id, -.28f + i * .115f + .025f, -.88f, .055f, .075f);
         // Overlay the pack's actual GUI controls on the touch buttons.
-        drawAtlasIcon(12, .735f, -.675f, .09f, .10f); // jump
-        drawAtlasIcon(13, .735f, -.155f, .09f, .10f); // attack
-        drawAtlasIcon(14, .485f, -.455f, .09f, .10f); // place/use
+        drawAtlasIcon(12, .735f, -.675f, .09f, .10f);  // jump
+        drawAtlasIcon(13, .735f, -.155f, .09f, .10f);  // attack
+        drawAtlasIcon(14, .485f, -.455f, .09f, .10f);  // place/use
         if (statusFrames > 0) {
             drawText(status, -.85f, .66f, .018f, {1, 1, 1});
             statusFrames--;
