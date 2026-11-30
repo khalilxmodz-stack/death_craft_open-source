@@ -126,6 +126,10 @@
             Chunk& c = ensureChunk(cx, cz);
             c.set(modp(ax, CS), ay, modp(az, CS), item);
             edits[{ax, ay, az}] = item;
+            if (item == 9)
+                waterFlowDepth[{ax, ay, az}] = 0;  // Placed water is a persistent source.
+            else
+                waterFlowDepth.erase({ax, ay, az});
             if (item == 20) {
                 c.set(modp(ax, CS), ay + 1, modp(az, CS), 22);
                 edits[{ax, ay + 1, az}] = 22;
