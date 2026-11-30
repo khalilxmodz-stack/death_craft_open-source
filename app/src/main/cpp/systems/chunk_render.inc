@@ -65,9 +65,10 @@
                             blockLight *= .88f;
                     }
                     float X = (float)(ox + x), Y = (float)y, Z = (float)(oz + z);
-                    V3 p000{X, Y, Z}, p100{X + 1, Y, Z}, p110{X + 1, Y + 1, Z}, p010{X, Y + 1, Z};
-                    V3 p001{X, Y, Z + 1}, p101{X + 1, Y, Z + 1}, p111{X + 1, Y + 1, Z + 1},
-                        p011{X, Y + 1, Z + 1};
+                    const float blockTop = Y + (b == 9 ? .88f : 1.0f);
+                    V3 p000{X, Y, Z}, p100{X + 1, Y, Z}, p110{X + 1, blockTop, Z}, p010{X, blockTop, Z};
+                    V3 p001{X, Y, Z + 1}, p101{X + 1, Y, Z + 1}, p111{X + 1, blockTop, Z + 1},
+                        p011{X, blockTop, Z + 1};
                     if (plantBlock) {
                         auto blade =
                             [&](float x0, float z0, float x1, float z1, float height, V3 color) {
