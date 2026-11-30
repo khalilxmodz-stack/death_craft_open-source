@@ -6,6 +6,8 @@
         c.mesh.clear();
         c.shadowMesh.clear();
         int ox = c.cx * CS, oz = c.cz * CS;
+        const float sunAngle = dayClock / 1200.0f * 2.0f * PI;
+        const float sunDx = std::cos(sunAngle), sunDz = std::sin(sunAngle);
         auto localSolid = [&](int x, int y, int z) {
             if (x >= 0 && x < CS && z >= 0 && z < CS) {
                 uint8_t q = c.get(x, y, z);
@@ -31,22 +33,26 @@
                     int occlusion = 0;
                     const int ox4[4] = {-1, 1, 0, 0}, oz4[4] = {0, 0, -1, 1};
                     for (int n = 0; n < 4; n++)
-                        if (localSolid(x + ox4[n], y, z + oz4[n]))
-                            occlusion++;
-                    // Directional terrain shadow approximation: sample the sunward
-                    // horizon. This bakes stable soft block shadows into chunk vertex colors.
+                        if (localSolid(x + ox4[n], y, z + oz4[n])) occlusion++;
+                    if (localSolid(x, y + 1, z)) occlusion += 2;
+                    if (localSolid(x, y - 1, z)) occlusion++;
+                    for (int dz = -1; dz <= 1; dz += 2)
+                        for (int dx = -1; dx <= 1; dx += 2)
+                            if (localSolid(x + dx, y, z + dz)) occlusion++;
+                    // Horizon shadow samples follow the rotating sun vector.
                     float sunShadow = 1.0f;
                     if (!flatWorld) {
-                        for (int step = 1; step <= 5; step++) {
-                            int horizon = groundHeight(ox + x + step, oz + z + step);
-                            if (horizon > y + (int)std::floor(step * .52f)) {
-                                sunShadow = step <= 2 ? .52f : .68f;
+                        for (int step = 1; step <= 9; step++) {
+                            int sx = ox + x + (int)std::round(sunDx * step);
+                            int sz = oz + z + (int)std::round(sunDz * step);
+                            int horizon = groundHeight(sx, sz);
+                            if (horizon > y + step * .42f) {
+                                sunShadow = step <= 3 ? .48f : (step <= 6 ? .60f : .72f);
                                 break;
                             }
                         }
                     }
-                    float blockLight =
-                        std::max(.30f, ambient * (1.0f - occlusion * .095f) * sunShadow);
+                    float blockLight = std::max(.20f, ambient * (1.0f - occlusion * .055f) * sunShadow);
                     if (b == 1) {
                         bool underTree = false;
                         for (int dz = -2; dz <= 2 && !underTree; dz++)
