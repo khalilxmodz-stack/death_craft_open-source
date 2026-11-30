@@ -300,10 +300,12 @@
                        ? 5
                        : (block == 9
                               ? 4
-                              : (block == 3
-                                     ? 2
-                                     : (block == 5
-                                            ? 3
+                              : (block == 6
+                                     ? 15
+                                     : (block == 3
+                                            ? 2
+                                            : (block == 5
+                                                   ? 3
                                             : (block == 4
                                                    ? 7
                                                    : (block == 13
@@ -314,8 +316,8 @@
                                                                         ? 10
                                                                         : ((block == 1 && face == 2)
                                                                                ? 0
-                                                                               : 1)))))))));
-        float u0 = (tile + .012f) / 15.0f, u1 = (tile + .988f) / 15.0f, v0 = .012f, v1 = .988f;
+                                                                               : 1))))))))));
+        float u0 = (tile + .012f) / 16.0f, u1 = (tile + .988f) / 16.0f, v0 = .012f, v1 = .988f;
         const float shade[6] = {.78f, .86f, 1.0f, .62f, .70f, .78f};
         float light = shade[face] * (blockLight >= 0.0f ? blockLight : 1.0f);
         V3 color = block == 18 ? V3{light, .20f * light, .24f * light}
