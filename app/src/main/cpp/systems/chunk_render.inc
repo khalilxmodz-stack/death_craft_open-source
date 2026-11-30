@@ -551,10 +551,12 @@
                                                                         ? 11
                                                                         : (id == 17
                                                                                ? 8
-                                                                               : ((id == 1)
-                                                                                      ? 0
-                                                                                      : 1))))))))));
-        float u0 = (tile + .035f) / 15.0f, u1 = (tile + .965f) / 15.0f, v0 = .035f, v1 = .965f;
+                                                                               : ((id == 6)
+                                                                                      ? 15
+                                                                                      : ((id == 1)
+                                                                                             ? 0
+                                                                                             : 1)))))))))));
+        float u0 = (tile + .035f) / 16.0f, u1 = (tile + .965f) / 16.0f, v0 = .035f, v1 = .965f;
         addTri(icon, {x, y, 0}, {x + w, y, 0}, {x + w, y + h, 0}, white, u0, v0, u1, v0, u1, v1);
         addTri(icon, {x, y, 0}, {x + w, y + h, 0}, {x, y + h, 0}, white, u0, v0, u1, v1, u0, v1);
         draw(icon, GL_TRIANGLES, identity(), 0, 0, 0, false, true, 0, false);
@@ -562,7 +564,7 @@
     // Draws one standalone atlas tile as a transparent UI icon.
     void drawAtlasIcon(int tile, float x, float y, float w, float h) {
         std::vector<float> icon;
-        const float u0 = (tile + .04f) / 15.0f, u1 = (tile + .96f) / 15.0f;
+        const float u0 = (tile + .04f) / 16.0f, u1 = (tile + .96f) / 16.0f;
         addTri(icon,
                {x, y, 0},
                {x + w, y, 0},
