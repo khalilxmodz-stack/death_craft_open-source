@@ -252,7 +252,7 @@ class Game {
     // Fall tracking, grounded state, and current movement input.
     float fallStartFeet = 0, fallPeakFeet = 0;
     bool fallTracking = false;
-    bool grounded = false, running = false;
+    bool grounded = false, running = false, sprintHeld = false, sneakHeld = false;
     float joyX = 0, joyY = 0, lastX = 0, lastY = 0, joyOriginX = -.76f, joyOriginY = -.65f;
     // Active touch-pointer IDs for movement and camera look gestures.
     int joyId = -1, lookId = -1;
@@ -626,7 +626,17 @@ class Game {
                 joyOriginX = x;
                 joyOriginY = y;
                 setJoy(x, y);
-            } else if (x > .65f && y < -.43f) {
+            } else if (x > .65f && y > .12f && y < .26f) {
+                sprintHeld = !sprintHeld;
+                if (sprintHeld) sneakHeld = false;
+                status = sprintHeld ? "SPRINT ON" : "SPRINT OFF";
+                statusFrames = 55;
+            } else if (x > .65f && y < -.65f) {
+                sneakHeld = !sneakHeld;
+                if (sneakHeld) sprintHeld = false;
+                status = sneakHeld ? "SNEAK ON" : "SNEAK OFF";
+                statusFrames = 55;
+            } else if (x > .65f && y < -.43f && y >= -.65f) {
                 if (spectatorMode) {
                     feet += 2.0f;
                     return 1;
