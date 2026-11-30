@@ -636,7 +636,7 @@ class Game {
                     grounded = false;
                     fallTracking = false;
                 } else if (grounded) {
-                    vy = 7.4f;
+                    vy = 8.4f;
                     grounded = false;
                     fallStartFeet = feet;
                     fallPeakFeet = feet;
