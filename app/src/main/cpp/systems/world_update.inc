@@ -1205,84 +1205,15 @@
                 footstepActive = false;
                 footstepTimer = 0.0f;
             }
-            if (!spectatorMode)
-                movePlayer((std::sin(yaw) * forward + std::cos(yaw) * side) * speed * dt,
-                           (-std::cos(yaw) * forward + std::sin(yaw) * side) * speed * dt);
-            else {
+            if (!spectatorMode) {
+                updateHorizontalPhysics(dt, forward, side, speed);
+            } else {
                 px += (std::sin(yaw) * forward + std::cos(yaw) * side) * 8.0f * dt;
                 pz += (-std::cos(yaw) * forward + std::sin(yaw) * side) * 8.0f * dt;
+                vx = 0.0f;
+                vz = 0.0f;
             }
-            if (spectatorMode) {
-                vy = 0;
-                grounded = false;
-                fallTracking = false;
-            } else if (swimming) {
-                grounded = false;
-                fallTracking = false;
-                vy -= 2.0f * dt;
-                if (feet + 1.2f < SEA_LEVEL)
-                    vy += 5.0f * dt;
-                vy *= .94f;
-                vy = std::clamp(vy, -2.0f, 3.0f);
-                feet += vy * dt;
-            } else {
-                if (grounded && !supported()) {
-                    grounded = false;
-                    fallStartFeet = feet;
-                    fallPeakFeet = feet;
-                    fallTracking = true;
-                }
-            }
-            if (!spectatorMode && !grounded && !swimming) {
-                fallPeakFeet = std::max(fallPeakFeet, feet);
-                vy -= 22 * dt;
-                float next = feet + vy * dt;
-                if (vy <= 0) {
-                    int bx = (int)std::floor(px), bz = (int)std::floor(pz),
-                        by = (int)std::floor(next - .01f);
-                    if (solid(bx, by, bz) ||
-                        solid((int)std::floor(px - .25f), by, (int)std::floor(pz - .25f)) ||
-                        solid((int)std::floor(px + .25f), by, (int)std::floor(pz + .25f)) ||
-                        solid((int)std::floor(px - .25f), by, (int)std::floor(pz + .25f)) ||
-                        solid((int)std::floor(px + .25f), by, (int)std::floor(pz - .25f))) {
-                        next = by + 1;
-                        vy = 0;
-                        grounded = true;
-                        if (fallTracking) {
-                            float fallDistance = std::max(0.0f, fallPeakFeet - next);
-                            if (!creativeMode && fallDistance > 6.0f) {
-                                int damage = std::max(1, (int)std::floor(fallDistance - 3.0f));
-                                int absorbed = std::min(armor, damage);
-                                armor -= absorbed;
-                                damage -= absorbed;
-                                health = std::max(0, health - damage);
-                                if (health <= 0) {
-                                    playerDead = true;
-                                    swallowTimer = .001f;
-                                    deathMessage = "FELL TO DEATH";
-                                } else {
-                                    status = "FALL DAMAGE";
-                                    statusFrames = 90;
-                                }
-                            }
-                            fallTracking = false;
-                            fallPeakFeet = next;
-                        }
-                    }
-                } else if (vy > 0) {
-                    int by = (int)std::floor(next + 1.8f);
-                    if (solid((int)std::floor(px), by, (int)std::floor(pz))) {
-                        next = by - 1.8f;
-                        vy = 0;
-                    }
-                }
-                feet = next;
-                if (feet < -20) {
-                    feet = 5;
-                    vy = 0;
-                    fallTracking = false;
-                }
-            }
+            updateVerticalPhysics(dt, swimming);
             // Keep the feet on the surface of the generated grass layer.
             if (!spectatorMode && grounded && feet < 1.001f)
                 feet = 1.0f;
