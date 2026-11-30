@@ -143,7 +143,7 @@
     bool loadTextures(AAssetManager* manager) {
         if (!manager)
             return false;
-        constexpr int tile = 256, atlasTiles = 16, atlasW = tile * atlasTiles;
+        constexpr int tile = 128, atlasTiles = 16, atlasW = tile * atlasTiles;
         std::vector<unsigned char> atlas((size_t)atlasW * tile * 4, 255);
         const char* names[] = {"textures/grass_texture.png",
                                "textures/dirt_texture.png",
