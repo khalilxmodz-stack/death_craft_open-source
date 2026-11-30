@@ -1,5 +1,7 @@
 #include "engine_time.hpp"
+
 #include <time.h>
+
 #include <algorithm>
 
 namespace DeathEngine {
@@ -16,4 +18,4 @@ float EngineTime::update() {
     ++frames_;
     return delta_;
 }
-}
+}  // namespace DeathEngine

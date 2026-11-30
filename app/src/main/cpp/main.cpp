@@ -14,8 +14,6 @@
 #include <time.h>
 #include <unistd.h>
 
-#include "engine/core/engine_time.hpp"
-
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -29,6 +27,8 @@
 #include <string>
 #include <tuple>
 #include <vector>
+
+#include "engine/core/engine_time.hpp"
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
