@@ -5,13 +5,26 @@
     int groundHeight(int x, int z) const {
         return flatWorld ? 8 : terrainHeight(x, z);
     }
-    // Checks whether the player's body intersects a water block.
+    // Estimates how much of the player's AABB is immersed in voxel water.
+    float waterImmersion() const {
+        const float sampleX[5] = {px, px - .24f, px + .24f, px - .24f, px + .24f};
+        const float sampleZ[5] = {pz, pz - .24f, pz + .24f, pz + .24f, pz - .24f};
+        int wet = 0, total = 0;
+        for (int yi = 0; yi < 8; ++yi) {
+            float y = feet + .10f + (PHYSICS_PLAYER_HEIGHT - .20f) * (yi + .5f) / 8.0f;
+            int by = (int)std::floor(y);
+            for (int xi = 0; xi < 5; ++xi) {
+                ++total;
+                if (blockAt((int)std::floor(sampleX[xi]), by,
+                            (int)std::floor(sampleZ[xi])) == 9)
+                    ++wet;
+            }
+        }
+        return total ? (float)wet / (float)total : 0.0f;
+    }
+    // A little water contact is enough to apply drag; substantial immersion enables swimming.
     bool inWater() const {
-        int x = (int)std::floor(px), z = (int)std::floor(pz);
-        for (int y = (int)std::floor(feet + .15f); y <= (int)std::floor(feet + 1.65f); y++)
-            if (blockAt(x, y, z) == 9)
-                return true;
-        return false;
+        return waterImmersion() > .12f;
     }
     // Builds the save-file path for the selected world slot.
     std::string savePath() const {
