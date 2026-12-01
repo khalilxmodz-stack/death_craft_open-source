@@ -34,7 +34,7 @@
 
 // Core world dimensions and shared mathematical constants.
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "DeathCraft", __VA_ARGS__)
-static constexpr int CS = 16, HEIGHT = 96;
+static constexpr int CS = 16, HEIGHT = 256;
 static constexpr float PI = 3.14159265f;
 static constexpr int SEA_LEVEL = 46;
 
