@@ -1,4 +1,4 @@
-# Death Craft
+# Mini Craft
 
 Native Android voxel sandbox built with **C++20**, Android NDK, CMake, and OpenGL ES 3.0.
 
