@@ -459,7 +459,7 @@
                         c.set(x, y, z, block);
                     }
                 }
-                if (h < SEA_LEVEL)
+                if (!flatWorld && h < SEA_LEVEL)
                     for (int y = h; y < SEA_LEVEL; y++)
                         c.set(x, y, z, 9);
             }
