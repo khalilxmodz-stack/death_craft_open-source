@@ -442,10 +442,10 @@
                                                      (wz + y * .55f) * .086f + 147.0f);
                         float branch = terrainNoise((wx + y * .27f) * .119f + 211.0f,
                                                     (wz - y * .33f) * .119f - 131.0f);
-                        cave = (cheese > .715f && tunnelA > .47f) ||
-                               (tunnelA > .735f && tunnelB > .57f) ||
-                               (chamber > .70f && cheese > .56f) ||
-                               (tunnelA > .77f && branch > .53f);
+                        cave = (cheese > .68f && tunnelA > .43f) ||
+                               (tunnelA > .70f && tunnelB > .54f) ||
+                               (chamber > .68f && cheese > .52f) ||
+                               (tunnelA > .74f && branch > .50f);
                     }
                     if (y == 0) {
                         c.set(x, y, z, 19);
