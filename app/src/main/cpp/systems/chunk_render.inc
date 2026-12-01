@@ -132,7 +132,7 @@
                                     {cx - .07f, Y + .84f, cz + .07f},
                                     {1.0f, .82f, .22f});
                         }
-                        else if (b == 22 || b == 23) {
+                    } else if (b == 22 || b == 23) {
                             continue;
                         }
                         else if (b == 20 || b == 21) {
