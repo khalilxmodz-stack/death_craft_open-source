@@ -467,12 +467,12 @@
             if (floorDiv(x, CS) == c.cx && floorDiv(z, CS) == c.cz && y >= 0 && y < HEIGHT)
                 c.set(modp(x, CS), y, modp(z, CS), id);
         };
-        const int caveCell = 58;
+        const int caveCell = 40;
         for (int gz = floorDiv(oz - 55, caveCell); gz <= floorDiv(oz + CS + 55, caveCell); gz++)
             for (int gx = floorDiv(ox - 55, caveCell); gx <= floorDiv(ox + CS + 55, caveCell);
                  gx++) {
                 uint32_t seed = terrainHash(gx * 71 + 193, gz * 97 - 251);
-                if (seed % 6u != 0u)
+                if (seed % 3u != 0u)
                     continue;
                 int ex = gx * caveCell + 8 + (int)((seed >> 8) % 36u),
                     ez = gz * caveCell + 8 + (int)((seed >> 16) % 36u),
@@ -486,7 +486,7 @@
                 for (int t = 0; t <= length; t++) {
                     float cx = ex + dx * t * .62f, cz = ez + dz * t * .62f,
                           cy = surface - 1.0f - t * (deep ? .48f : .34f),
-                          radius = t < 3 ? 2.65f : (deep ? 2.15f : 1.35f);
+                          radius = t < 5 ? 3.25f : (deep ? 2.45f : 1.65f);
                     for (int vz = (int)cz - 3; vz <= (int)cz + 3; vz++)
                         for (int vx = (int)cx - 3; vx <= (int)cx + 3; vx++)
                             for (int vy = (int)cy - 2; vy <= (int)cy + 2; vy++) {
