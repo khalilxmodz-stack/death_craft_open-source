@@ -168,7 +168,7 @@
             vx += inputX * acceleration * modeScale * tickScale;
             vz += inputZ * acceleration * modeScale * tickScale;
             const float maxSpeed =
-                swimming ? 2.35f : (sneakHeld ? 1.45f : (sprinting ? 5.65f : 4.35f));
+                swimming ? 2.35f : (sneakHeld ? 1.45f : (sprinting ? 5.90f : 4.70f));
             const float horizontalSpeed = std::sqrt(vx * vx + vz * vz);
             if (horizontalSpeed > maxSpeed) {
                 const float scale = maxSpeed / horizontalSpeed;
