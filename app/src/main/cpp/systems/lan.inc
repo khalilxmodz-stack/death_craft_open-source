@@ -55,7 +55,11 @@
         LanPacket p{};
         sockaddr_in from{};
         socklen_t fromLen = sizeof(from);
-        // Drain a bounded number of datagrams per frame to avoid network bursts stalling rendering.\n        for (int packetBudget = 64; packetBudget > 0; --packetBudget) {\n            ssize_t received = recvfrom(lanSocket, &p, sizeof(p), 0, (sockaddr*)&from, &fromLen);\n            if (received != (ssize_t)sizeof(p))\n                break;
+        // Drain a bounded number of datagrams per frame to avoid network bursts stalling rendering.
+        for (int packetBudget = 64; packetBudget > 0; --packetBudget) {
+            ssize_t received = recvfrom(lanSocket, &p, sizeof(p), 0, (sockaddr*)&from, &fromLen);
+            if (received != (ssize_t)sizeof(p))
+                break;
             if (p.magic != 0x44434654u || p.player == networkId)
                 continue;
             if (p.type == 1 && lanMode == 1) {
