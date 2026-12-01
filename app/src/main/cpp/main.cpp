@@ -135,7 +135,8 @@ static int terrainHeight(int x, int z) {
     const float ridgeSample = terrainNoise(x * .012f - 37.0f, z * .012f + 91.0f);
     const float ridge = 1.0f - std::abs(2.0f * ridgeSample - 1.0f);
     const float ridgeShape = std::pow(std::max(0.0f, (ridge - .48f) / .52f), 2.0f);
-    const float peaks = ridgeShape * (20.0f + terrainNoise(x * .025f + 129.0f, z * .025f - 147.0f) * 12.0f);
+    const float peaks =
+        ridgeShape * (20.0f + terrainNoise(x * .025f + 129.0f, z * .025f - 147.0f) * 12.0f);
     const float foothills = std::pow(std::max(0.0f, (ridgeSample - .38f) / .62f), 1.5f) * 12.0f;
     const float mountains = mountainMask * (peaks + foothills);
     const float valley = terrainNoise(x * .009f - 211.0f, z * .009f + 173.0f);
