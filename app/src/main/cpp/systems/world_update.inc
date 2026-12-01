@@ -5,7 +5,7 @@
     void updateWorld() {
         int cx = floorDiv((int)std::floor(px), CS), cz = floorDiv((int)std::floor(pz), CS);
         // Stream a few nearby chunks per frame; keep generation out of a single long frame.
-        int generationBudget = 4;
+        int generationBudget = 2;
         for (int radius = 0; radius <= drawDistance && generationBudget > 0; radius++)
             for (int z = -radius; z <= radius && generationBudget > 0; z++)
                 for (int x = -radius; x <= radius && generationBudget > 0; x++)
@@ -25,7 +25,7 @@
                 ++it;
         }
         // Bound mesh work per frame; never rebuild the entire dirty world in one frame.
-        int rebuildBudget = 3;
+        int rebuildBudget = 1;
         while (rebuildBudget-- > 0 && !dirtyChunkQueue.empty()) {
             uint64_t key = dirtyChunkQueue.front();
             dirtyChunkQueue.pop_front();
