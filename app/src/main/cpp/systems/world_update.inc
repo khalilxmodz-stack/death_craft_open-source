@@ -129,6 +129,23 @@
                    center.z + camRight.z * 1.05f + camUp.z * .35f};
             disc(cut, 2.35f, skyTint);
         }
+        // Soft blocky clouds drift across the sky; they are billboarded to the camera.
+        if (daylight > .12f) {
+            const float drift = animationTime * .018f;
+            const V3 cloudColor{.92f, .96f, 1.0f};
+            for (int i = 0; i < 7; ++i) {
+                const float base = i * (2.0f * PI / 7.0f) + drift;
+                const float elevation = .34f + (i % 3) * .13f;
+                const float dx = std::cos(base), dz = std::sin(base);
+                V3 center = point(dx, elevation, dz, 0, 0, 0);
+                float size = 5.5f + (i % 3) * 1.3f;
+                quad(center, size, cloudColor);
+                V3 puffA{center.x + camRight.x * size * .72f, center.y + camRight.y * size * .72f, center.z + camRight.z * size * .72f};
+                V3 puffB{center.x - camRight.x * size * .68f + camUp.x * size * .12f, center.y - camRight.y * size * .68f + camUp.y * size * .12f, center.z - camRight.z * size * .68f + camUp.z * size * .12f};
+                quad(puffA, size * .72f, cloudColor);
+                quad(puffB, size * .66f, cloudColor);
+            }
+        }
         glDisable(GL_DEPTH_TEST);
         draw(v, GL_TRIANGLES, vp, px, feet + 1.62f, pz, false, false);
         glEnable(GL_DEPTH_TEST);
