@@ -145,19 +145,19 @@
             return false;
         constexpr int tile = 128, atlasTiles = 16, atlasW = tile * atlasTiles;
         std::vector<unsigned char> atlas((size_t)atlasW * tile * 4, 255);
-        const char* names[] = {"textures/grass_texture.png",
+        const char* names[] = {"textures/new_texture/grass_side_carried.png",
                                "textures/new_texture/coarse_dirt.png",
                                "textures/new_texture/cobblestone.png",
-                               "textures/grass_tree_texture.png",
-                               "textures/water_texture.png",
+                               "textures/new_texture/log_birch.png",
+                               "textures/new_texture/flower_dandelion.png",
                                "textures/new_texture/tnt_side.png",
-                               "textures/sword.png",
+                               "textures/new_texture/flower_rose.png",
                                "textures/new_texture/log_oak.png",
-                               "textures/iron_texture.png",
-                               "textures/iron_block_texture.png",
+                               "textures/new_texture/log_birch_top.png",
+                               "textures/new_texture/trapped_chest_front.png",
                                "textures/new_texture/crafting_table_front.png",
-                               "textures/stick_texture.png",
-                               "textures/new_texture/jump.png",
+                               "textures/new_texture/door_wood_lower.png",
+                               "textures/new_texture/jump_dpad.png",
                                "textures/new_texture/large_button.png",
                                "textures/new_texture/large_button.png",
                                "textures/new_texture/planks_oak.png"};
