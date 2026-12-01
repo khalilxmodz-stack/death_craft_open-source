@@ -121,15 +121,15 @@
                                     addTri(c.mesh, a, bb, cc, petal);
                                     addTri(c.mesh, a, cc, dd, petal);
                                 };
-                            petalQuad(cx - .20f, cz - .03f, cx + .20f, cz + .03f, Y + .78f);
-                            petalQuad(cx - .03f, cz - .20f, cx + .03f, cz + .20f, Y + .78f);
-                            petalQuad(cx - .15f, cz - .15f, cx + .15f, cz + .15f, Y + .75f);
-                            petalQuad(cx - .15f, cz + .15f, cx + .15f, cz - .15f, Y + .75f);
+                            petalQuad(cx - .14f, cz - .03f, cx + .14f, cz + .03f, .66f);
+                            petalQuad(cx - .03f, cz - .14f, cx + .03f, cz + .14f, .66f);
+                            petalQuad(cx - .10f, cz - .10f, cx + .10f, cz + .10f, .64f);
+                            petalQuad(cx - .10f, cz + .10f, cx + .10f, cz - .10f, .64f);
                             addFace(c.mesh,
-                                    {cx - .07f, Y + .72f, cz - .07f},
-                                    {cx + .07f, Y + .72f, cz - .07f},
-                                    {cx + .07f, Y + .84f, cz + .07f},
-                                    {cx - .07f, Y + .84f, cz + .07f},
+                                    {cx - .045f, Y + .59f, cz - .045f},
+                                    {cx + .045f, Y + .59f, cz - .045f},
+                                    {cx + .045f, Y + .66f, cz + .045f},
+                                    {cx - .045f, Y + .66f, cz + .045f},
                                     {1.0f, .82f, .22f});
                         }
                     } else if (b == 22 || b == 23) {
