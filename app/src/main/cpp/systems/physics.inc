@@ -251,7 +251,7 @@
                             if (fallTracking) {
                                 const float fallDistance = std::max(0.0f, fallPeakFeet - feet);
                                 if (!creativeMode && fallDistance > 3.0f) {
-                                    int damage = std::max(1, (int)std::floor(fallDistance - 3.0f));
+                                    int damage = fallDistance >= 10.0f ? health + armor : std::max(1, (int)std::floor(fallDistance - 3.0f));
                                     const int absorbed = std::min(armor, damage);
                                     armor -= absorbed;
                                     damage -= absorbed;
