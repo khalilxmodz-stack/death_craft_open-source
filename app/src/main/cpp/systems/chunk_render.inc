@@ -29,7 +29,7 @@
                             skyVisible = false;
                             break;
                         }
-                    float ambient = skyVisible ? 1.0f : .24f;
+                    float ambient = skyVisible ? 1.0f : .42f;
                     int occlusion = 0;
                     const int ox4[4] = {-1, 1, 0, 0}, oz4[4] = {0, 0, -1, 1};
                     for (int n = 0; n < 4; n++)
@@ -51,13 +51,13 @@
                             int sz = oz + z + (int)std::round(sunDz * step);
                             int horizon = groundHeight(sx, sz);
                             if (horizon > y + step * .42f) {
-                                sunShadow = step <= 3 ? .48f : (step <= 6 ? .60f : .72f);
+                                sunShadow = step <= 3 ? .72f : (step <= 6 ? .82f : .90f);
                                 break;
                             }
                         }
                     }
                     float blockLight =
-                        std::max(.20f, ambient * (1.0f - occlusion * .055f) * sunShadow);
+                        std::max(.42f, ambient * (1.0f - occlusion * .035f) * sunShadow);
                     if (b == 1) {
                         bool underTree = false;
                         for (int dz = -2; dz <= 2 && !underTree; dz++)
