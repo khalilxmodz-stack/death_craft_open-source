@@ -9,7 +9,7 @@
     <application
         android:allowBackup="false"
         android:hasCode="false"
-        android:label="Death_Craft"
+        android:label="Mini Craft"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
