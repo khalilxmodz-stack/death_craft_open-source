@@ -51,13 +51,13 @@
                             int sz = oz + z + (int)std::round(sunDz * step);
                             int horizon = groundHeight(sx, sz);
                             if (horizon > y + step * .42f) {
-                                sunShadow = step <= 3 ? .72f : (step <= 6 ? .82f : .90f);
+                                sunShadow = step <= 3 ? .84f : (step <= 6 ? .90f : .95f);
                                 break;
                             }
                         }
                     }
                     float blockLight =
-                        std::max(.42f, ambient * (1.0f - occlusion * .035f) * sunShadow);
+                        std::max(.56f, ambient * (1.0f - occlusion * .022f) * sunShadow);
                     if (b == 1) {
                         bool underTree = false;
                         for (int dz = -2; dz <= 2 && !underTree; dz++)
@@ -73,7 +73,7 @@
                                     }
                                 }
                         if (underTree)
-                            blockLight *= .88f;
+                            blockLight *= .94f;
                     }
                     float X = (float)(ox + x), Y = (float)y, Z = (float)(oz + z);
                     float fluidHeight = .92f;
@@ -111,26 +111,17 @@
                                                : (b == 25 ? V3{1.0f, .78f, .16f}
                                                           : (b == 26 ? V3{.78f, .42f, .94f}
                                                                      : V3{1.0f, .92f, .88f}));
-                            float cx = X + .5f, cz = Z + .5f, py = Y + .48f;
-                            addFace(c.mesh,
-                                    {cx - .22f, py, cz},
-                                    {cx + .22f, py, cz},
-                                    {cx + .12f, py + .25f, cz},
-                                    {cx - .12f, py + .25f, cz},
-                                    petal);
-                            addFace(c.mesh,
-                                    {cx, py, cz - .22f},
-                                    {cx, py, cz + .22f},
-                                    {cx, py + .25f, cz + .12f},
-                                    {cx, py + .25f, cz - .12f},
-                                    petal);
-                            addFace(c.mesh,
-                                    {cx - .09f, py + .22f, cz - .09f},
-                                    {cx + .09f, py + .22f, cz - .09f},
-                                    {cx + .09f, py + .38f, cz + .09f},
-                                    {cx - .09f, py + .38f, cz + .09f},
-                                    {1.0f, .82f, .22f});
-                        }
+                            float cx = X + .5f, cz = Z + .5f, py = Y + .52f;
+                            // Four slim crossed petals and a yellow center make a simple upright flower.
+                            auto petalQuad = [&](float ax,float az,float bx,float bz,float height) {
+                                V3 a{ax,py,az}, bb{bx,py,bz}, cc{bx,Y+height,bz}, dd{ax,Y+height,az};
+                                addTri(c.mesh,a,bb,cc,petal); addTri(c.mesh,a,cc,dd,petal);
+                            };
+                            petalQuad(cx-.20f,cz-.03f,cx+.20f,cz+.03f,Y+.78f);
+                            petalQuad(cx-.03f,cz-.20f,cx+.03f,cz+.20f,Y+.78f);
+                            petalQuad(cx-.15f,cz-.15f,cx+.15f,cz+.15f,Y+.75f);
+                            petalQuad(cx-.15f,cz+.15f,cx+.15f,cz-.15f,Y+.75f);
+                            addFace(c.mesh,{cx-.07f,Y+.72f,cz-.07f},{cx+.07f,Y+.72f,cz-.07f},{cx+.07f,Y+.84f,cz+.07f},{cx-.07f,Y+.84f,cz+.07f},{1.0f,.82f,.22f});
                     } else if (b == 22 || b == 23) {
                         continue;
                     } else if (b == 20 || b == 21) {
