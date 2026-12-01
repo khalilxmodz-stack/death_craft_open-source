@@ -138,7 +138,8 @@ static int terrainHeight(int x, int z) {
     const float mountainMask = std::clamp((mountain - .56f) * 3.0f, 0.0f, 1.0f);
     const float mountainRise = mountainMask * (10.0f + mountainDetail * 22.0f);
     const float terrace = buildArea > .70f ? (buildArea - .70f) * 7.0f : 0.0f;
-    const float height = (SEA_LEVEL - 4.0f) + landMask * (landBase + mountainRise - (SEA_LEVEL - 4.0f)) + terrace;
+    const float height =
+        (SEA_LEVEL - 4.0f) + landMask * (landBase + mountainRise - (SEA_LEVEL - 4.0f)) + terrace;
     return std::clamp((int)std::lround(height), 30, HEIGHT - 5);
 }
 // Packs two signed chunk coordinates into one stable map key.
