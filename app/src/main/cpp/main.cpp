@@ -125,25 +125,16 @@ static float terrainNoise(float x, float z) {
 }
 // Combines noise layers to calculate the height of the terrain surface.
 static int terrainHeight(int x, int z) {
-    // Broad, gently rolling plains with occasional coherent mountain belts.
-    const float continental = terrainNoise(x * .0048f + 17.0f, z * .0048f - 31.0f);
-    const float landform = terrainNoise(x * .010f + 71.0f, z * .010f - 59.0f);
-    const float hills = terrainNoise(x * .020f - 43.0f, z * .020f + 11.0f);
-    const float detail = terrainNoise(x * .070f + 107.0f, z * .070f - 83.0f);
-    const float biome = terrainNoise(x * .013f + 193.0f, z * .013f - 157.0f);
-    const float mountainMask = std::clamp((biome - .52f) * 2.4f, 0.0f, 1.0f);
-    const float ridgeSample = terrainNoise(x * .012f - 37.0f, z * .012f + 91.0f);
-    const float ridge = 1.0f - std::abs(2.0f * ridgeSample - 1.0f);
-    const float ridgeShape = std::pow(std::max(0.0f, (ridge - .48f) / .52f), 2.0f);
-    const float peaks =
-        ridgeShape * (20.0f + terrainNoise(x * .025f + 129.0f, z * .025f - 147.0f) * 12.0f);
-    const float foothills = std::pow(std::max(0.0f, (ridgeSample - .38f) / .62f), 1.5f) * 12.0f;
-    const float mountains = mountainMask * (peaks + foothills);
-    const float valley = terrainNoise(x * .009f - 211.0f, z * .009f + 173.0f);
-    const float valleyCut = std::pow(std::max(0.0f, (valley - .67f) / .33f), 1.5f) * 9.0f;
-    const float base = 38.0f + (continental - .5f) * 8.0f + (landform - .5f) * 7.0f +
-                       (hills - .5f) * 8.0f + (detail - .5f) * 1.2f;
-    return std::clamp((int)std::lround(base + mountains - valleyCut), 30, HEIGHT - 5);
+    // Broad continental noise keeps land masses connected; secondary noise forms
+    // shallow bays and gentle rolling hills with occasional flat building terraces.
+    const float continental = terrainNoise(x * .0032f + 17.0f, z * .0032f - 31.0f);
+    const float regional = terrainNoise(x * .0065f + 71.0f, z * .0065f - 59.0f);
+    const float detail = terrainNoise(x * .022f - 43.0f, z * .022f + 11.0f);
+    const float buildArea = terrainNoise(x * .009f + 107.0f, z * .009f - 83.0f);
+    const float landMask = std::clamp((continental - .39f) * 3.6f, 0.0f, 1.0f);
+    const float landBase = 39.0f + regional * 9.0f + detail * 2.0f;
+    const float terrace = buildArea > .62f ? (buildArea - .62f) * 5.0f : 0.0f;
+    return std::clamp((int)std::lround(SEA_LEVEL - 4.0f + landMask * (landBase - (SEA_LEVEL - 4.0f)) + terrace), 30, HEIGHT - 5);
 }
 // Packs two signed chunk coordinates into one stable map key.
 static uint64_t chunkKey(int x, int z) {
