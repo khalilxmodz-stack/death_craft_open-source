@@ -716,6 +716,12 @@
             }
         }
         draw(v, GL_TRIANGLES, m, 0, 0, 0, false);
+        // Show a miniature held-item sprite in the lower-right hand area of the HUD.
+        if (selected >= 0 && selected < (int)inventory.size() && inventory[selected].count > 0) {
+            rect(.12f, -.82f, .14f, .19f, {.03f, .03f, .035f});
+            rect(.128f, -.812f, .124f, .174f, {.20f, .20f, .22f});
+            drawBlockIcon(inventory[selected].id, .155f, -.775f, .075f, .105f);
+        }
         for (int i = 0; i < 5; i++)
             if (inventory[i].count)
                 drawBlockIcon(inventory[i].id, -.28f + i * .115f + .025f, -.88f, .055f, .075f);
